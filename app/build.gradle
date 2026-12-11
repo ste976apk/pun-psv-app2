@@ -2,6 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+// Calcolati prima: scritti dentro defaultConfig, una chiamata seguita da
+// parentesi verrebbe interpretata male da Groovy.
+def numeroBuild = (System.getenv("PUNPSV_BUILD")     ?: "1").toInteger()
+def fileChiave  =  System.getenv("PUNPSV_KEYSTORE")  ?: "../chiave.jks"
+def passArchivio=  System.getenv("PUNPSV_STOREPASS") ?: "punpsv2026"
+def aliasChiave =  System.getenv("PUNPSV_ALIAS")     ?: "punpsv"
+def passChiave  =  System.getenv("PUNPSV_KEYPASS")   ?: "punpsv2026"
+
 android {
     namespace 'it.ste976.punpsv'
     compileSdk 34
@@ -10,17 +18,16 @@ android {
         applicationId "it.ste976.punpsv"
         minSdk 26
         targetSdk 34
-        // la compilazione numera le versioni, così si distinguono fra loro
-        versionCode (System.getenv("PUNPSV_BUILD") ?: "1").toInteger()
-        versionName "1.0." + (System.getenv("PUNPSV_BUILD") ?: "0")
+        versionCode numeroBuild
+        versionName "1.0." + numeroBuild
     }
 
     signingConfigs {
         rilascio {
-            storeFile file(System.getenv("PUNPSV_KEYSTORE") ?: "../chiave.jks")
-            storePassword System.getenv("PUNPSV_STOREPASS") ?: "punpsv2026"
-            keyAlias System.getenv("PUNPSV_ALIAS") ?: "punpsv"
-            keyPassword System.getenv("PUNPSV_KEYPASS") ?: "punpsv2026"
+            storeFile file(fileChiave)
+            storePassword passArchivio
+            keyAlias aliasChiave
+            keyPassword passChiave
         }
     }
 
