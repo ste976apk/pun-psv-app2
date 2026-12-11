@@ -44,5 +44,13 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    // Il controllo lint sulle build di rilascio e' l'unica cosa che obbliga
+    // a scaricare lint-gradle e le sue dipendenze da Maven Central. Non serve
+    // a quest'app e quel download e' gia' stato respinto con un 429.
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
     // nessuna dipendenza esterna: solo classi del framework Android
 }
