@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<title>PUN &amp; PSV</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230E1116'/><path d='M17 4 L8 18 h5 l-1 10 9-14 h-5 z' fill='%233987e5'/></svg>">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#F4F6F8; --card:#FFFFFF; --campo:#F7F9FB;
+    --linea:#E2E7ED; --griglia:#EDF1F5;
+    --ink:#121820; --ink2:#55616F; --ink3:#8793A2;
+    --ee:#2a78d6; --gas:#eb6834;
+    --su:#C0392B; --giu:#1B7F5A;
+    --r:16px;
+    --ombra:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --bg:#0E1116; --card:#161B22; --campo:#1C222B;
+      --linea:#262D38; --griglia:#222934;
+      --ink:#E8EDF3; --ink2:#99A4B2; --ink3:#6B7684;
+      --ee:#3987e5; --gas:#d95926;
+      --su:#E26A62; --giu:#4FBF95;
+      --ombra:none;
+    }
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px; line-height:1.45;
+    padding:16px 14px calc(34px + env(safe-area-inset-bottom));
+    max-width:780px; margin:0 auto;
+    -webkit-text-size-adjust:100%;
+  }
+  .num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
+
+  /* ---- intestazione ---- */
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px}
+  h1{font-size:17px; font-weight:650; letter-spacing:-.2px; margin:0; white-space:nowrap; flex:none}
+  #stato{font-size:12px; color:var(--ink3); text-align:right; line-height:1.35; min-width:0}
+
+  /* ---- riquadri di testa ---- */
+  .testa{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .tile{background:var(--card); border:1px solid var(--linea); border-radius:var(--r);
+        padding:13px 13px 10px; box-shadow:var(--ombra); position:relative; overflow:hidden}
+  .tile .et{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink2);
+            letter-spacing:.02em; margin-bottom:7px}
+  .chiave{width:14px; height:3px; border-radius:2px; flex:none}
+  .tile .v{font-size:25px; font-weight:660; letter-spacing:-.9px; line-height:1.05; color:var(--ink)}
+  .tile .v small{font-size:12px; font-weight:450; color:var(--ink3); letter-spacing:0; margin-left:3px}
+  .tile .sotto{font-size:12px; color:var(--ink3); margin-top:4px}
+  .tile .d{font-size:12px; margin-top:7px; font-weight:550; white-space:nowrap}
+  .tile .spark{margin-top:9px; height:30px}
+  .su{color:var(--su)} .giu{color:var(--giu)}
+
+  .barra{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap}
+  button{
+    background:var(--card); color:var(--ink); border:1px solid var(--linea);
+    border-radius:11px; padding:9px 14px; font-size:14px; font-weight:560;
+    font-family:inherit; cursor:pointer; box-shadow:var(--ombra);
+  }
+  button.primario{background:var(--ee); color:#fff; border-color:transparent}
+  button:active{transform:translateY(1px)}
+  :focus-visible{outline:2px solid var(--ee); outline-offset:2px}
+
+  /* ---- sezioni ---- */
+  .sez{margin-bottom:22px}
+  .sez > h2{font-size:12px; font-weight:620; letter-spacing:.07em; text-transform:uppercase;
+            color:var(--ink3); margin:0 0 9px 3px}
+
+  .carta{background:var(--card); border:1px solid var(--linea); border-radius:var(--r);
+         padding:13px 13px 9px; box-shadow:var(--ombra); margin-bottom:10px}
+  .capo{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:2px}
+  .capo .nome{display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600}
+  .capo .unita{font-size:11.5px; color:var(--ink3); font-weight:450}
+  .lettura{font-size:12.5px; color:var(--ink2); min-height:18px}
+  .lettura b{color:var(--ink); font-weight:620; font-size:13.5px}
+  .sintesi{display:flex; gap:16px; font-size:11.5px; color:var(--ink3);
+           border-top:1px solid var(--griglia); margin-top:7px; padding-top:7px}
+  .sintesi b{color:var(--ink2); font-weight:560}
+
+  svg{display:block; width:100%; touch-action:pan-y}
+
+  /* ---- tabelle ---- */
+  .tab{background:var(--card); border:1px solid var(--linea); border-radius:var(--r);
+       box-shadow:var(--ombra); overflow:hidden}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  thead th{font-size:11px; font-weight:560; color:var(--ink3); text-align:right;
+           padding:11px 13px 8px; background:var(--card); position:sticky; top:0;
+           border-bottom:1px solid var(--linea); letter-spacing:.02em}
+  thead th:first-child{text-align:left}
+  td{padding:7px 13px; text-align:right; border-bottom:1px solid var(--griglia); color:var(--ink)}
+  td:first-child{text-align:left; color:var(--ink2); font-size:13px}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.spicca td{background:color-mix(in srgb, var(--ee) 5%, transparent); font-weight:620}
+  tbody tr.spicca td:first-child{color:var(--ink)}
+  .punto{display:inline-block; width:7px; height:7px; border-radius:50%; margin-left:5px; vertical-align:middle}
+  .manca{color:var(--ink3)}
+  .scorri{max-height:none}
+  .nota-tab{font-size:11.5px; color:var(--ink3); padding:9px 13px; border-top:1px solid var(--griglia)}
+
+  /* ---- impostazioni ---- */
+  details{background:var(--card); border:1px solid var(--linea); border-radius:var(--r);
+          padding:0 14px; box-shadow:var(--ombra); margin-bottom:12px}
+  summary{cursor:pointer; padding:14px 0; font-size:14px; font-weight:600; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; float:right; color:var(--ink3); font-weight:400; font-size:17px; line-height:1}
+  details[open] summary::after{content:"\2013"}
+  .campo{margin:0 0 16px}
+  .campo label{display:block; font-size:12.5px; font-weight:560; color:var(--ink2); margin-bottom:5px}
+  input,select,textarea{
+    width:100%; background:var(--campo); color:var(--ink); border:1px solid var(--linea);
+    border-radius:10px; padding:10px 11px; font-size:15px; font-family:inherit;
+  }
+  textarea{min-height:88px; resize:vertical; font-size:14px}
+  .aiuto{font-size:12px; color:var(--ink3); margin-top:5px; line-height:1.5}
+
+  .nota{font-size:12.5px; color:var(--ink2); line-height:1.6; margin:0 0 10px}
+  .nota:last-child{margin-bottom:0}
+  .nota b{color:var(--ink); font-weight:600}
+  .avviso{border-left:3px solid var(--gas); padding-left:11px}
+
+  @media (prefers-reduced-motion:no-preference){
+    .lampeggia{animation:puls 1.2s ease-in-out infinite}
+    @keyframes puls{50%{opacity:.35}}
+  }
+  @media (max-width:360px){
+    .tile .v{font-size:22px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PUN &amp; PSV</h1>
+  <div id="stato">Avvio…</div>
+</header>
+
+<div class="testa">
+  <div class="tile">
+    <div class="et"><span class="chiave" style="background:var(--ee)"></span>PUN <span id="punData"></span></div>
+    <div class="v num" id="punVal">–</div>
+    <div class="sotto num" id="punAlt"></div>
+    <div class="d num" id="punDelta"></div>
+    <div class="spark" id="punSpark"></div>
+  </div>
+  <div class="tile">
+    <div class="et"><span class="chiave" style="background:var(--gas)"></span>PSV <span id="psvData"></span></div>
+    <div class="v num" id="psvVal">–</div>
+    <div class="sotto num" id="psvAlt"></div>
+    <div class="d num" id="psvDelta"></div>
+    <div class="spark" id="psvSpark"></div>
+  </div>
+</div>
+
+<div class="barra">
+  <button class="primario" id="btnAgg">Aggiorna</button>
+  <button id="btnCsv">Esporta CSV</button>
+</div>
+
+<!-- ======== 30 GIORNI ======== -->
+<div class="sez">
+  <h2>Ultimi 30 giorni</h2>
+
+  <div class="carta">
+    <div class="capo">
+      <div class="nome"><span class="chiave" style="background:var(--ee)"></span>PUN</div>
+      <div class="unita">€/kWh</div>
+    </div>
+    <div class="lettura" id="letturaPunG"></div>
+    <div id="gPunG"></div>
+    <div class="sintesi" id="sintPunG"></div>
+  </div>
+
+  <div class="carta">
+    <div class="capo">
+      <div class="nome"><span class="chiave" style="background:var(--gas)"></span>PSV</div>
+      <div class="unita">€/mc</div>
+    </div>
+    <div class="lettura" id="letturaPsvG"></div>
+    <div id="gPsvG"></div>
+    <div class="sintesi" id="sintPsvG"></div>
+  </div>
+
+  <div class="tab">
+    <table>
+      <thead><tr>
+        <th>Giorno</th>
+        <th>PUN €/kWh<span class="punto" style="background:var(--ee)"></span></th>
+        <th>PSV €/mc<span class="punto" style="background:var(--gas)"></span></th>
+      </tr></thead>
+      <tbody id="tabGiorni"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======== 12 MESI ======== -->
+<div class="sez">
+  <h2>Medie mensili · ultimi 12 mesi</h2>
+
+  <div class="carta">
+    <div class="capo">
+      <div class="nome"><span class="chiave" style="background:var(--ee)"></span>PUN</div>
+      <div class="unita">€/kWh</div>
+    </div>
+    <div class="lettura" id="letturaPunM"></div>
+    <div id="gPunM"></div>
+    <div class="sintesi" id="sintPunM"></div>
+  </div>
+
+  <div class="carta">
+    <div class="capo">
+      <div class="nome"><span class="chiave" style="background:var(--gas)"></span>PSV</div>
+      <div class="unita">€/mc</div>
+    </div>
+    <div class="lettura" id="letturaPsvM"></div>
+    <div id="gPsvM"></div>
+    <div class="sintesi" id="sintPsvM"></div>
+  </div>
+
+  <div class="tab">
+    <table>
+      <thead><tr>
+        <th>Mese</th>
+        <th>PUN €/kWh<span class="punto" style="background:var(--ee)"></span></th>
+        <th>PSV €/mc<span class="punto" style="background:var(--gas)"></span></th>
+        <th>gg</th>
+      </tr></thead>
+      <tbody id="tabMesi"></tbody>
+    </table>
+    <div class="nota-tab" id="notaMesi"></div>
+  </div>
+</div>
+
+<details>
+  <summary>Impostazioni</summary>
+
+  <div class="campo">
+    <label for="zona">Zona di mercato per il PUN</label>
+    <select id="zona">
+      <option value="IT-North">Nord</option>
+      <option value="IT-Centre-North">Centro Nord</option>
+      <option value="IT-Centre-South">Centro Sud</option>
+      <option value="IT-South">Sud</option>
+      <option value="IT-Sicily">Sicilia</option>
+      <option value="IT-Sardinia">Sardegna</option>
+      <option value="IT-Calabria">Calabria</option>
+    </select>
+    <div class="aiuto">Serve a dare la forma giornaliera alla curva. Per Parma la zona è Nord.</div>
+    <label style="display:flex; align-items:center; gap:8px; font-weight:450; margin:10px 0 0">
+      <input type="checkbox" id="punAuto" style="width:auto; margin:0" checked>
+      Correggi il prezzo zonale sul PUN nazionale
+    </label>
+    <div class="aiuto">Con la spunta, l'app misura di quanto la zona si discosta dal PUN nazionale pubblicato nell'ultimo mese chiuso e applica quello scarto a tutta la serie giornaliera. Le medie mensili usano comunque il PUN nazionale pubblicato.</div>
+  </div>
+
+  <div class="campo">
+    <label>Differenziale PSV &minus; TTF</label>
+    <label style="display:flex; align-items:center; gap:8px; font-weight:450; margin:4px 0 8px">
+      <input type="checkbox" id="spreadAuto" style="width:auto; margin:0" checked>
+      Calcolalo dai valori PSV pubblicati
+    </label>
+    <input id="spread" type="number" step="0.1" value="2">
+    <div class="aiuto" id="aiutoSpread">Con il calcolo automatico il differenziale viene ricavato confrontando l'ultimo mese chiuso del PSV pubblicato con la media TTF dello stesso mese. Il numero qui sotto vale solo se togli la spunta.</div>
+  </div>
+
+  <div class="campo">
+    <label for="coef">Coefficiente €/MWh → €/mc</label>
+    <input id="coef" type="number" step="0.0000001" value="0.0105833">
+    <div class="aiuto">Valore usato da A2A per il PSVDA (PCS 0,03852 GJ/Smc).</div>
+  </div>
+
+  <div class="campo">
+    <label for="manuali">Valori mensili ufficiali (hanno la precedenza)</label>
+    <textarea id="manuali" placeholder="2026-01 PUN 118,4 PSV 46,2&#10;2026-02 PSV 44,9"></textarea>
+    <div class="aiuto">Una riga per mese, in €/MWh. Sostituiscono la stima nella tabella e nel grafico mensile; la riga viene marcata con un pallino.</div>
+  </div>
+
+  <div class="campo">
+    <label for="fileCsv">Importa dati da CSV</label>
+    <input id="fileCsv" type="file" accept=".csv,text/csv">
+    <div class="aiuto">Formato <code>Data;PUN;PSV</code> in €/MWh, lo stesso dell'export.</div>
+  </div>
+
+  <div class="barra">
+    <button class="primario" id="btnSalva">Salva impostazioni</button>
+    <button id="btnReset">Svuota cache</button>
+  </div>
+
+  <div class="campo">
+    <label for="psvOggi">PSV di oggi inserito a mano (€/MWh)</label>
+    <input id="psvOggi" type="number" step="0.01" placeholder="es. 34,20">
+    <div class="aiuto">Ripiego per quando le fonti del gas non rispondono: scrive il valore sulla data di oggi, così tabella e grafico restano utilizzabili. Non serve il differenziale, qui metti direttamente il PSV.</div>
+  </div>
+
+  <div class="campo">
+    <button id="btnDiag">Prova tutte le fonti del PUN</button>
+    <div class="aiuto">Interroga una per una le combinazioni di server e codice zona e dice quale risponde.</div>
+    <div id="diag" class="aiuto" style="margin-top:10px"></div>
+  </div>
+
+  <div class="campo">
+    <button id="btnDiagSeg">Prova le pagine Segugio</button>
+    <div class="aiuto">Scarica le due pagine degli indici e riporta quanti mesi riconosce in ciascuna.</div>
+    <div id="diagSeg" class="aiuto" style="margin-top:10px"></div>
+  </div>
+
+  <div class="campo">
+    <button id="btnDiagPsv">Prova tutte le fonti del TTF</button>
+    <div class="aiuto">Stessa cosa per il gas. Riporta anche quante quotazioni trova ciascuna fonte.</div>
+    <div id="diagPsv" class="aiuto" style="margin-top:10px"></div>
+  </div>
+</details>
+
+<details>
+  <summary>Da dove arrivano i numeri</summary>
+  <p class="nota">
+    <b>PUN</b> — le medie mensili sono il PUN nazionale pubblicato da Segugio,
+    marcate con &#9679; nella tabella. La curva giornaliera viene dai prezzi zonali
+    day-ahead di Utilitarian Spot, che ripubblica i dati ENTSO-E con licenza CC BY 4.0
+    (riserva: Energy-Charts del Fraunhofer ISE), corretti dello scarto fra zona e
+    PUN nazionale misurato sull&#39;ultimo mese chiuso.
+  </p>
+  <p class="nota">
+    <b>PSV</b> — i valori mensili e quello del giorno sono il PSV italiano pubblicato
+    da Segugio in &euro;/Smc, convertito con il coefficiente impostato: nella tabella
+    sono marcati con &#9679;. Gli altri giorni sono stimati dal TTF (Yahoo Finance,
+    con EuroOilWatch come riserva) sommando un differenziale che l'app calcola
+    confrontando l'ultimo mese chiuso con il PSV pubblicato dello stesso mese.
+    Aprendo l'app con regolarit&agrave; la serie giornaliera si popola di valori reali.
+  </p>
+  <p class="nota avviso">
+    Il GME pubblica i dati ufficiali solo dietro accettazione delle condizioni d'uso
+    o con credenziali API richieste per PEC, quindi una pagina web non può interrogarlo.
+    E il PSVDA del contratto A2A è una valutazione ICIS Heren a pagamento, che nessuna
+    fonte gratuita replica. Usa questi numeri come indicazione di tendenza e fissa i
+    consuntivi a mano nelle impostazioni.
+  </p>
+  <p class="nota" id="viaDati"></p>
+</details>
+
+<script>
+"use strict";
+
+/* ============ ponte nativo ============
+   Dentro l'APK le richieste passano dal codice Android: niente CORS,
+   quindi nessun intermediario. Fuori (browser) si ricade su fetch. */
+
+var PONTE = (typeof AndroidPonte !== "undefined" && AndroidPonte) ? AndroidPonte : null;
+var NATIVO = !!PONTE;
+var _attese = {}, _seq = 0;
+
+window.__ponteRisposta = function(id, corpo, errore){
+  var a = _attese[id];
+  if (!a) return;
+  delete _attese[id];
+  if (errore) a.rej(new Error(errore)); else a.res(corpo);
+};
+
+function recuperaTesto(url){
+  if (!PONTE){
+    return fetch(url, {cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    });
+  }
+  return new Promise(function(res, rej){
+    var id = String(++_seq);
+    _attese[id] = { res:res, rej:rej };
+    setTimeout(function(){
+      if (_attese[id]){ delete _attese[id]; rej(new Error("tempo scaduto")); }
+    }, 30000);
+    try { PONTE.richiedi(id, url); }
+    catch(e){ delete _attese[id]; rej(e); }
+  });
+}
+
+function recuperaJson(url){
+  return recuperaTesto(url).then(function(t){
+    try { return JSON.parse(t); }
+    catch(e){ throw new Error("risposta non JSON"); }
+  });
+}
+
+var CACHE_KEY = "punpsv.v1";
+var CFG_KEY   = "punpsv.cfg.v1";
+var MESI   = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+var GIORNI = ["dom","lun","mar","mer","gio","ven","sab"];
+var NS = "http://www.w3.org/2000/svg";
+
+/* ============ utilità ============ */
+
+function n2(x, d){
+  if (x === null || x === undefined || isNaN(x)) return "–";
+  return x.toLocaleString("it-IT", {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+
+var fmtRoma = new Intl.DateTimeFormat("en-CA", {
+  timeZone:"Europe/Rome", year:"numeric", month:"2-digit", day:"2-digit"
+});
+function isoRoma(d){ return fmtRoma.format(d); }
+function isoOggi(){ return isoRoma(new Date()); }
+function meseDi(iso){ return iso.slice(0,7); }
+
+function etGiorno(iso){
+  var p = iso.split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]));
+  return GIORNI[d.getUTCDay()] + " " + p[2] + "/" + p[1];
+}
+function etGiornoBreve(iso){ return iso.slice(8) + "/" + iso.slice(5,7); }
+function etMese(ym){ return MESI[+ym.slice(5,7)-1] + " " + ym.slice(2,4); }
+function etMeseBreve(ym){ return MESI[+ym.slice(5,7)-1]; }
+
+function meseIndietro(ym, k){
+  var y = +ym.slice(0,4), m = +ym.slice(5,7) - 1 - k;
+  y += Math.floor(m/12); m = ((m % 12) + 12) % 12;
+  return y + "-" + String(m+1).padStart(2,"0");
+}
+
+function leggi(k, dflt){
+  try {
+    var s = PONTE ? PONTE.leggi(k) : localStorage.getItem(k);
+    return s ? JSON.parse(s) : dflt;
+  } catch(e){ return dflt; }
+}
+function scrivi(k, v){
+  try {
+    var t = JSON.stringify(v);
+    if (PONTE) PONTE.salva(k, t); else localStorage.setItem(k, t);
+    return true;
+  } catch(e){ return false; }
+}
+
+function stato(testo, occupato){
+  var el = document.getElementById("stato");
+  el.textContent = testo;
+  el.className = occupato ? "lampeggia" : "";
+}
+
+/* ============ stato ============ */
+
+var cfg = Object.assign({ zona:"IT-North", spread:2, coef:0.0105833, manuali:"" },
+                        leggi(CFG_KEY, {}));
+var dati = Object.assign({ pun:{}, psv:{}, agg:null, zona:null }, leggi(CACHE_KEY, {}));
+["pun","psv","ttf","psvReale","psvMens","psvMan","punZona","punMens"].forEach(function(k){
+  if (!dati[k] || typeof dati[k] !== "object") dati[k] = {};
+});
+
+function convPun(){ return 0.001; }
+function convPsv(){ return +cfg.coef || 0.0105833; }
+
+/* Le fonti del gas hanno qualità diversa e vanno tenute separate:
+     ttf       stima, quotazione olandese grezza
+     psvReale  PSV italiano pubblicato, giorno per giorno
+     psvMens   PSV italiano pubblicato, media del mese
+     psvMan    valore inserito a mano
+   dati.psv è la serie giornaliera che ne risulta, ricostruita a ogni passata. */
+
+/* Scostamento fra una serie giornaliera e l'indice mensile pubblicato,
+   misurato sull'ultimo mese chiuso in cui entrambi esistono. Serve a
+   riallineare il prezzo zonale al PUN nazionale e il TTF al PSV. */
+function scostamento(giorni, mensili, manuale, attivo){
+  if (!attivo) return { v:(+manuale || 0), auto:false, su:null };
+  var ym = Object.keys(mensili).sort().reverse(), oggiYm = meseDi(isoOggi());
+  for (var i = 0; i < ym.length; i++){
+    if (ym[i] >= oggiYm) continue;
+    var tot = 0, n = 0, oggi = isoOggi();
+    Object.keys(giorni).forEach(function(g){
+      if (g <= oggi && meseDi(g) === ym[i]){ tot += giorni[g]; n++; }
+    });
+    if (n < 20) continue;
+    return { v: mensili[ym[i]] - tot/n, auto:true, su:ym[i] };
+  }
+  return { v:(+manuale || 0), auto:false, su:null };
+}
+
+function ricostruisciPun(){
+  var sc = scostamento(dati.punZona, dati.punMens, 0, cfg.punAuto !== false);
+  var out = {};
+  Object.keys(dati.punZona).forEach(function(g){ out[g] = dati.punZona[g] + sc.v; });
+  Object.keys(dati.pun).forEach(function(g){ if (out[g] === undefined) out[g] = dati.pun[g]; });
+  dati.pun = out;
+  dati.scostoPun = sc;
+  return sc;
+}
+
+function ricostruisciPsv(){
+  var sp = scostamento(dati.ttf, dati.psvMens, cfg.spread, cfg.spreadAuto !== false);
+  var out = {};
+  Object.keys(dati.ttf).forEach(function(g){ out[g] = dati.ttf[g] + sp.v; });
+  Object.keys(dati.psvReale).forEach(function(g){ out[g] = dati.psvReale[g]; });
+  Object.keys(dati.psvMan).forEach(function(g){ out[g] = dati.psvMan[g]; });
+  /* cache di una versione precedente: non buttarla via */
+  Object.keys(dati.psv).forEach(function(g){ if (out[g] === undefined) out[g] = dati.psv[g]; });
+  dati.psv = out;
+  dati.spreadUsato = sp;
+  return sp;
+}
+
+/* ============ override manuali ============ */
+
+function parseManuali(testo){
+  var out = {};
+  (testo || "").split("\n").forEach(function(riga){
+    var m = riga.match(/(\d{4})\s*[-\/]\s*(\d{1,2})/);
+    if (!m) return;
+    var ym = m[1] + "-" + String(+m[2]).padStart(2,"0");
+    var voce = out[ym] || (out[ym] = {});
+    var pun = riga.match(/PUN[^0-9\-]*(-?[\d.,]+)/i);
+    var psv = riga.match(/PSV[^0-9\-]*(-?[\d.,]+)/i);
+    if (pun) voce.pun = parseFloat(pun[1].replace(/\./g,"").replace(",","."));
+    if (psv) voce.psv = parseFloat(psv[1].replace(/\./g,"").replace(",","."));
+  });
+  return out;
+}
+
+/* ============ sorgente PUN ============ */
+
+var ZONE_SPOT = {
+  "IT-North":"IT-NORTH", "IT-Centre-North":"IT-CENTRE_NORTH",
+  "IT-Centre-South":"IT-CENTRE_SOUTH", "IT-South":"IT-SOUTH",
+  "IT-Sicily":"IT-SICILY", "IT-Sardinia":"IT-SARDINIA", "IT-Calabria":"IT-CALABRIA"
+};
+
+function mesiDaScaricare(completo){
+  var oggi = meseDi(isoOggi()), out = [];
+  for (var k = (completo ? 12 : 1); k >= 0; k--) out.push(meseIndietro(oggi, k));
+  return out;
+}
+
+function urlSpot(zona, ym){
+  return "https://spot.utilitarian.io/electricity/" +
+         (ZONE_SPOT[zona] || zona.toUpperCase()) + "/" +
+         ym.slice(0,4) + "/" + ym.slice(5,7) + "/";
+}
+
+function chiediSpot(url){
+  return recuperaJson(url)
+    .then(function(a){
+      if (!Array.isArray(a) || !a.length) throw new Error("risposta vuota");
+      return a;
+    });
+}
+
+function scaricaPunSpot(zona, mesi){
+  var conta = {}, riusciti = 0;
+  return Promise.all(mesi.map(function(ym){
+    return chiediSpot(urlSpot(zona, ym)).then(function(a){
+      a.forEach(function(p){
+        var v = parseFloat(p.value);
+        if (isNaN(v)) return;
+        var g = isoRoma(new Date(p.timestamp));
+        var s = conta[g] || (conta[g] = {tot:0, n:0});
+        s.tot += v; s.n++;
+      });
+      riusciti++;
+    }).catch(function(){});
+  })).then(function(){
+    if (!riusciti) throw new Error("Utilitarian Spot non raggiungibile");
+    var serie = {};
+    Object.keys(conta).forEach(function(g){
+      if (conta[g].n >= 20) serie[g] = conta[g].tot / conta[g].n;
+    });
+    return { serie:serie, via:"Utilitarian Spot (" + riusciti + "/" + mesi.length + " mesi)" };
+  });
+}
+
+var PONTI = NATIVO
+  /* nell'app gli intermediari non servono: il codice nativo non ha vincoli CORS */
+  ? [ { nome:"diretto", url:function(u){ return u; } } ]
+  : [
+      { nome:"diretto",    url:function(u){ return u; } },
+      { nome:"codetabs",   url:function(u){ return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u); } },
+      { nome:"allorigins", url:function(u){ return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); } }
+    ];
+
+function variantiZona(z){
+  var v = [z, z.toUpperCase(), z.replace(/-/g,"_").toUpperCase()];
+  return v.filter(function(x,i){ return v.indexOf(x) === i; });
+}
+function urlEc(zona, da, a){
+  var u = "https://api.energy-charts.info/price?bzn=" + encodeURIComponent(zona);
+  if (da) u += "&start=" + da + "&end=" + a;
+  return u;
+}
+function tentativiEc(zona, da, a){
+  var lista = [];
+  PONTI.forEach(function(p){
+    variantiZona(zona).forEach(function(z){
+      lista.push({ url:p.url(urlEc(z, da, a)), et:"Energy-Charts · " + p.nome + " · " + z });
+    });
+  });
+  return lista;
+}
+function chiediEc(t){
+  return recuperaJson(t.url)
+    .then(function(j){
+      if (!j || !j.price || !j.unix_seconds || !j.price.length) throw new Error("risposta vuota");
+      return j;
+    });
+}
+function aggregaEc(j){
+  var somme = {};
+  for (var k = 0; k < j.unix_seconds.length; k++){
+    var p = j.price[k];
+    if (p === null || p === undefined) continue;
+    var g = isoRoma(new Date(j.unix_seconds[k] * 1000));
+    var s = somme[g] || (somme[g] = {tot:0, n:0});
+    s.tot += p; s.n++;
+  }
+  var out = {};
+  Object.keys(somme).forEach(function(g){
+    if (somme[g].n >= 20) out[g] = somme[g].tot / somme[g].n;
+  });
+  return out;
+}
+function scaricaPunEc(zona, da, a){
+  var lista = tentativiEc(zona, da, a);
+  function passo(i){
+    if (i >= lista.length) return Promise.reject(new Error("nessuna fonte raggiungibile"));
+    return chiediEc(lista[i])
+      .then(function(j){ return { serie:aggregaEc(j), via:lista[i].et }; })
+      .catch(function(){ return passo(i+1); });
+  }
+  return passo(0);
+}
+function scaricaPun(zona, mesi, da, a){
+  return scaricaPunSpot(zona, mesi).catch(function(){ return scaricaPunEc(zona, da, a); });
+}
+
+/* ============ sorgente TTF → PSV ============ */
+
+var RX_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+/* Nessun valore entra in una serie senza una data valida: una chiave sbagliata
+   mandava tutto in "undefined" e la serie usciva vuota senza un errore. */
+function metti(out, giorno, valore){
+  if (typeof valore !== "number" || !isFinite(valore) || valore <= 0) return false;
+  if (typeof giorno !== "string" || !RX_DATA.test(giorno)) return false;
+  out[giorno] = valore;
+  return true;
+}
+
+/* accetta "2026-11-14", un epoch in secondi o in millisecondi, o una data ISO estesa */
+function aGiorno(v){
+  if (typeof v === "string"){
+    if (RX_DATA.test(v)) return v;
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? null : isoRoma(d);
+  }
+  if (typeof v === "number" && isFinite(v)){
+    var ms = v > 1e11 ? v : v * 1000;
+    var d2 = new Date(ms);
+    return isNaN(d2.getTime()) ? null : isoRoma(d2);
+  }
+  return null;
+}
+
+/* ---- Yahoo Finance (chart) ---- */
+
+function leggiYahoo(url){
+  return recuperaJson(url)
+    .then(function(j){
+      var res = j && j.chart && j.chart.result && j.chart.result[0];
+      var ts = res && res.timestamp;
+      var q  = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+      var cl = q && q.close;
+      if (!ts || !cl) throw new Error("formato inatteso");
+      var out = {}, n = 0;
+      for (var k = 0; k < ts.length; k++){
+        var g = aGiorno(ts[k]);
+        if (metti(out, g, cl[k])) n++;
+      }
+      if (!n) throw new Error("nessun valore utile");
+      return out;
+    });
+}
+
+/* ---- EuroOilWatch: parser indifferente ai nomi dei campi ----
+   Percorre il JSON, cerca gli oggetti che contengono una data e un numero
+   riconducibile al TTF. Se la fonte rinomina un campo, non si rompe. */
+
+function paiaNumeroTtf(obj){
+  var cand = null;
+  Object.keys(obj).forEach(function(k){
+    var v = obj[k];
+    if (typeof v !== "number" || !isFinite(v)) return;
+    var nome = k.toLowerCase();
+    var punti = 0;
+    if (/ttf/.test(nome)) punti += 4;
+    if (/eur/.test(nome)) punti += 2;
+    if (/mwh/.test(nome)) punti += 2;
+    if (/price|prezzo|value|close|val/.test(nome)) punti += 1;
+    if (/hub|henry|usd|mmbtu|storage|stock|perc|pct|level/.test(nome)) punti -= 6;
+    if (punti <= 0) return;
+    /* un TTF in €/MWh sta ragionevolmente fra 2 e 400 */
+    if (v < 2 || v > 400) return;
+    if (!cand || punti > cand.punti) cand = { punti:punti, v:v };
+  });
+  return cand ? cand.v : null;
+}
+
+function paiaData(obj){
+  var chiavi = Object.keys(obj);
+  for (var i = 0; i < chiavi.length; i++){
+    if (!/date|giorno|day|time|stamp|updated/i.test(chiavi[i])) continue;
+    var g = aGiorno(obj[chiavi[i]]);
+    if (g) return g;
+  }
+  return null;
+}
+
+function raccogliTtf(nodo, out, prof){
+  if (!nodo || prof > 6) return;
+  if (Array.isArray(nodo)){
+    nodo.forEach(function(x){ raccogliTtf(x, out, prof+1); });
+    return;
+  }
+  if (typeof nodo !== "object") return;
+  var g = paiaData(nodo), v = paiaNumeroTtf(nodo);
+  if (g && v !== null) metti(out, g, v);
+  Object.keys(nodo).forEach(function(k){
+    var x = nodo[k];
+    if (x && typeof x === "object") raccogliTtf(x, out, prof+1);
+  });
+}
+
+function leggiEow(url){
+  return recuperaJson(url)
+    .then(function(j){
+      var out = {};
+      raccogliTtf(j, out, 0);
+      /* ultimo valore in cima all'oggetto, con la data di aggiornamento */
+      var oggi = aGiorno(j && (j.lastUpdated || j.updated || j.timestamp)) || isoOggi();
+      if (j && j.ttf && typeof j.ttf === "object"){
+        var v = paiaNumeroTtf(j.ttf);
+        if (v !== null) metti(out, oggi, v);
+      }
+      if (!Object.keys(out).length)
+        throw new Error("nessun TTF riconosciuto (chiavi: " +
+          Object.keys(j || {}).slice(0,8).join(", ") + ")");
+      return out;
+    });
+}
+
+/* ---- Segugio: indici italiani pubblicati (PUN e PSV) ----
+   Pagine HTML, nessuna API. Il parser lavora sul contenuto (nomi dei mesi e
+   numeri all'italiana) e non sulla struttura del documento, che può cambiare.
+   La pagina del PUN espone due tabelle, una in €/kWh con tre decimali e una
+   in €/MWh con due: si distinguono dall'ordine di grandezza e si preferisce
+   la seconda, più precisa. */
+
+var MESI_IT = ["gennaio","febbraio","marzo","aprile","maggio","giugno",
+               "luglio","agosto","settembre","ottobre","novembre","dicembre"];
+var RX_MESE = new RegExp("(" + MESI_IT.join("|") + ")\\s+(20\\d{2})", "i");
+
+var SEGUGIO = {
+  pun: {
+    nome: "PUN",
+    url: "https://tariffe.segugio.it/guide-e-strumenti/domande-frequenti/" +
+         "pun-luce-oggi-qual-e-il-valore.aspx",
+    /* bande in cui può cadere un valore, con il fattore per portarlo a €/MWh */
+    bande: [ {min:0.02, max:2,    k:1000, pref:1, et:"€/kWh"},
+             {min:20,   max:2000, k:1,    pref:2, et:"€/MWh"} ]
+  },
+  psv: {
+    nome: "PSV",
+    url: "https://tariffe.segugio.it/guide-e-strumenti/domande-frequenti/" +
+         "psv-gas-oggi-qual-e-il-valore.aspx",
+    /* il PSV è pubblicato in €/Smc: la conversione usa il coefficiente
+       dell'utente, così il valore mostrato coincide con quello pubblicato */
+    bande: [ {min:0.05, max:5, k:null, pref:1, et:"€/Smc"} ]
+  }
+};
+
+function numIt(s){
+  if (!s) return null;
+  var m = String(s).match(/(\d{1,3}(?:\.\d{3})*|\d+),(\d+)/);
+  if (m) return parseFloat(m[1].replace(/\./g,"") + "." + m[2]);
+  var p = String(s).match(/\b(\d+\.\d+)\b/);
+  return p ? parseFloat(p[1]) : null;
+}
+
+function ymDaTesto(t){
+  var m = t.match(RX_MESE);
+  if (!m) return null;
+  var i = MESI_IT.indexOf(m[1].toLowerCase());
+  if (i < 0) return null;
+  return m[2] + "-" + String(i+1).padStart(2,"0");
+}
+
+function classifica(v, bande){
+  for (var i = 0; i < bande.length; i++){
+    var b = bande[i];
+    if (v >= b.min && v <= b.max) return b;
+  }
+  return null;   /* fuori da ogni banda nota: si scarta */
+}
+
+function leggiSegugio(testo, tipo){
+  var cfgS = SEGUGIO[tipo];
+  var doc = new DOMParser().parseFromString(testo, "text/html");
+  if (!doc || !doc.body) throw new Error("HTML non interpretabile");
+
+  var mens = {};   /* ym -> {v, pref, banda} */
+  var righe = doc.querySelectorAll("tr");
+  for (var i = 0; i < righe.length; i++){
+    var celle = righe[i].querySelectorAll("td,th");
+    if (celle.length < 2) continue;
+    var ym = ymDaTesto(celle[0].textContent || "");
+    if (!ym) continue;
+    for (var c = 1; c < celle.length; c++){
+      var v = numIt(celle[c].textContent);
+      if (v === null) continue;
+      var b = classifica(v, cfgS.bande);
+      if (!b) continue;                                  /* volumi, note, altro */
+      if (mens[ym] && mens[ym].pref >= b.pref) break;    /* già meglio servito */
+      mens[ym] = { v:v, pref:b.pref, k:b.k };
+      break;
+    }
+  }
+
+  /* valore in testa alla pagina: è la media del mese in corso, non una
+     quotazione del giorno, quindi va a finire sul mese corrente */
+  var testoPag = (doc.body.textContent || "").replace(/\s+/g, " ");
+  var corrente = null;
+  var rx = new RegExp(cfgS.nome + "[^.]{0,120}?(\\d+[.,]\\d+)", "i");
+  var mo = testoPag.match(rx);
+  if (mo){
+    var vv = numIt(mo[1]);
+    var bb = vv === null ? null : classifica(vv, cfgS.bande);
+    if (bb) corrente = { v:vv, k:bb.k };
+  }
+
+  var n = Object.keys(mens).length;
+  if (!n && !corrente) throw new Error("nessun valore " + cfgS.nome + " riconosciuto");
+
+  /* normalizzazione: k null significa che la conversione spetta al chiamante */
+  var out = {};
+  Object.keys(mens).forEach(function(ym){
+    out[ym] = { val: mens[ym].k === null ? mens[ym].v : mens[ym].v * mens[ym].k,
+                grezzo: mens[ym].k === null };
+  });
+  return { mensile:out, corrente:corrente, mesi:n };
+}
+
+function scaricaSegugio(tipo){
+  var u = SEGUGIO[tipo].url;
+  /* il sito non dichiara CORS: serve un ponte */
+  var lista = PONTI.map(function(p){ return { et:"Segugio · " + p.nome, url:p.url(u) }; });
+  function passo(i){
+    if (i >= lista.length)
+      return Promise.reject(new Error("Segugio non raggiungibile"));
+    return recuperaTesto(lista[i].url)
+      .then(function(t){
+        var d = leggiSegugio(t, tipo);
+        d.fonte = lista[i].et;
+        return d;
+      })
+      .catch(function(){ return passo(i+1); });
+  }
+  return passo(0);
+}
+
+/* ---- catena completa: più host, ciascuno diretto e poi via ponte ---- */
+
+function fontiTtf(){
+  var y1 = "https://query1.finance.yahoo.com/v8/finance/chart/TTF=F?range=2y&interval=1d";
+  var y2 = "https://query2.finance.yahoo.com/v8/finance/chart/TTF=F?range=2y&interval=1d";
+  var ew = "https://eurooilwatch.com/api/v1/gas";
+  var lista = [];
+  /* EuroOilWatch dichiara CORS aperto: si prova per prima, senza intermediari */
+  lista.push({ et:"EuroOilWatch · diretto", leggi:function(){ return leggiEow(ew); } });
+  PONTI.forEach(function(p){
+    [[y1,"Yahoo q1"],[y2,"Yahoo q2"]].forEach(function(y){
+      lista.push({ et:y[1] + " · " + p.nome, leggi:function(){ return leggiYahoo(p.url(y[0])); } });
+    });
+  });
+  PONTI.forEach(function(p){
+    if (p.nome === "diretto") return;
+    lista.push({ et:"EuroOilWatch · " + p.nome, leggi:function(){ return leggiEow(p.url(ew)); } });
+  });
+  return lista;
+}
+
+function scaricaTtf(){
+  var lista = fontiTtf(), motivi = [];
+  function passo(i){
+    if (i >= lista.length)
+      return Promise.reject(new Error("nessuna delle " + lista.length +
+        " fonti TTF risponde"));
+    return lista[i].leggi()
+      .then(function(s){ return { serie:s, fonte:lista[i].et }; })
+      .catch(function(e){
+        motivi.push(lista[i].et + ": " + e.message);
+        return passo(i+1);
+      });
+  }
+  return passo(0);
+}
+
+function propaga(serie, daIso, aIso){
+  var out = {}, ultimo = null;
+  if (!RX_DATA.test(daIso || "") || !RX_DATA.test(aIso || "")) return out;
+  var d = new Date(daIso + "T12:00:00Z"), fine = new Date(aIso + "T12:00:00Z");
+  if (isNaN(d.getTime()) || isNaN(fine.getTime())) return out;
+  var giri = 0;
+  while (d <= fine && giri++ < 4000){
+    var g = d.toISOString().slice(0,10);
+    if (serie[g] !== undefined) ultimo = serie[g];
+    if (ultimo !== null) out[g] = ultimo;
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
+/* ============ calcolo ============ */
+
+function medieMensili(serie, quanti){
+  var acc = {}, oggi = isoOggi();
+  Object.keys(serie).forEach(function(g){
+    if (g > oggi) return;
+    var ym = meseDi(g);
+    var a = acc[ym] || (acc[ym] = {tot:0, n:0});
+    a.tot += serie[g]; a.n++;
+  });
+  var oggi = meseDi(isoOggi()), out = [];
+  for (var k = quanti; k >= 0; k--){
+    var ym = meseIndietro(oggi, k);
+    out.push({ ym:ym, val: acc[ym] ? acc[ym].tot/acc[ym].n : null, gg: acc[ym] ? acc[ym].n : 0 });
+  }
+  return out;
+}
+
+/* I prezzi day-ahead di domani escono nel pomeriggio: restano nella serie,
+   ma non devono passare per il valore corrente né entrare nelle medie. */
+function ultimiGiorni(serie, quanti){
+  var oggi = isoOggi();
+  return Object.keys(serie).filter(function(g){ return g <= oggi; }).sort().slice(-quanti);
+}
+
+/* giorni di calendario consecutivi fino a oggi: niente buchi nell'asse X */
+function finestraGiorni(quanti){
+  var out = [], d = new Date(isoOggi() + "T12:00:00Z");
+  for (var k = quanti - 1; k >= 0; k--){
+    var x = new Date(d.getTime());
+    x.setUTCDate(x.getUTCDate() - k);
+    out.push(x.toISOString().slice(0,10));
+  }
+  return out;
+}
+
+/* ============ impalcatura grafici ============ */
+
+function nodo(tag, attr, testo){
+  var e = document.createElementNS(NS, tag);
+  for (var k in attr) if (attr[k] !== null && attr[k] !== undefined) e.setAttribute(k, attr[k]);
+  if (testo !== undefined) e.textContent = testo;
+  return e;
+}
+
+/* passi d'asse su numeri tondi */
+function assi(min, max, quanti){
+  var span = max - min;
+  if (!(span > 0)) span = Math.abs(max) || 1;
+  var grezzo = span / (quanti || 4);
+  var mag = Math.pow(10, Math.floor(Math.log(grezzo) / Math.LN10));
+  var norm = grezzo / mag;
+  var passo = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  var lo = Math.floor(min / passo) * passo;
+  var hi = Math.ceil(max / passo) * passo;
+  if (hi - lo < passo * 0.5) hi = lo + passo;   // serie piatta: non far collassare l'asse
+  var tick = [];
+  for (var v = lo; v <= hi + passo * 1e-6; v += passo) tick.push(+v.toFixed(12));
+  return { lo:lo, hi:hi, passo:passo, tick:tick };
+}
+function decimaliPasso(passo){
+  if (passo >= 1) return 0;
+  return Math.min(6, Math.max(0, Math.ceil(-Math.log(passo) / Math.LN10)));
+}
+
+function larghezzaDi(cont){
+  var w = cont.clientWidth || cont.parentNode.clientWidth || 320;
+  return Math.max(260, Math.min(760, w));
+}
+
+function statistiche(valori){
+  var v = valori.filter(function(x){ return typeof x === "number" && !isNaN(x); });
+  if (!v.length) return null;
+  var tot = 0, min = v[0], max = v[0];
+  v.forEach(function(x){ tot += x; if (x < min) min = x; if (x > max) max = x; });
+  return { min:min, max:max, media:tot / v.length, n:v.length };
+}
+
+/* ============ grafico a linea (30 giorni) ============ */
+
+function graficoLinea(opt){
+  var cont = document.getElementById(opt.idGrafico);
+  var lettura = document.getElementById(opt.idLettura);
+  cont.textContent = "";
+
+  var punti = opt.chiavi.map(function(k){
+    var v = opt.serie[k];
+    return { k:k, v:(typeof v === "number" && !isNaN(v)) ? v * opt.conv : null };
+  });
+  var validi = punti.filter(function(p){ return p.v !== null; });
+  if (validi.length < 2){
+    lettura.textContent = validi.length
+      ? "Un solo valore (" + n2(validi[0].v, opt.dec) + " " + opt.unita +
+        "): per tracciare la linea ne servono almeno due."
+      : "Dati non ancora disponibili.";
+    document.getElementById(opt.idSintesi).textContent = "";
+    return;
+  }
+
+  var st = statistiche(validi.map(function(p){ return p.v; }));
+  var ax = assi(st.min, st.max, 3);
+  var dec = Math.max(decimaliPasso(ax.passo), 0);
+
+  var W = larghezzaDi(cont), H = 168;
+  var etichette = ax.tick.map(function(t){ return n2(t, dec); });
+  var largMax = Math.max.apply(null, etichette.map(function(s){ return s.length; }));
+  var L = 10 + largMax * 7, R = 10, T = 12, B = 22;
+  var w = W - L - R, h = H - T - B;
+
+  var svg = nodo("svg", { viewBox:"0 0 " + W + " " + H, width:W, height:H,
+                          role:"img", "aria-label":opt.nome + ", ultimi 30 giorni" });
+
+  var X = function(i){ return L + (punti.length < 2 ? w/2 : w * i / (punti.length - 1)); };
+  var Y = function(v){ return T + h * (1 - (v - ax.lo) / (ax.hi - ax.lo)); };
+
+  /* griglia + tick */
+  ax.tick.forEach(function(t, i){
+    svg.appendChild(nodo("line", { x1:L, x2:L+w, y1:Y(t), y2:Y(t),
+      stroke:"var(--griglia)", "stroke-width":1 }));
+    svg.appendChild(nodo("text", { x:L-7, y:Y(t)+3.6, "text-anchor":"end",
+      fill:"var(--ink3)", "font-size":10.5 }, etichette[i]));
+  });
+
+  /* area + linea */
+  var dLinea = "", dArea = "", aperto = false, primo = null, ultimo = null;
+  punti.forEach(function(p, i){
+    if (p.v === null){ aperto = false; return; }
+    var x = X(i), y = Y(p.v);
+    dLinea += (aperto ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1) + " ";
+    if (!aperto){
+      if (dArea) dArea += "L" + x.toFixed(1) + " " + (T+h).toFixed(1) + " Z ";
+      dArea += "M" + x.toFixed(1) + " " + (T+h).toFixed(1) + " L" + x.toFixed(1) + " " + y.toFixed(1) + " ";
+    } else {
+      dArea += "L" + x.toFixed(1) + " " + y.toFixed(1) + " ";
+    }
+    aperto = true;
+    if (primo === null) primo = {i:i, p:p};
+    ultimo = {i:i, p:p};
+  });
+  if (dArea) dArea += "L" + X(ultimo.i).toFixed(1) + " " + (T+h).toFixed(1) + " Z";
+
+  svg.appendChild(nodo("path", { d:dArea, fill:opt.colore, opacity:0.1, stroke:"none" }));
+  svg.appendChild(nodo("path", { d:dLinea, fill:"none", stroke:opt.colore,
+    "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round" }));
+
+  /* marcatore finale con anello di superficie */
+  svg.appendChild(nodo("circle", { cx:X(ultimo.i), cy:Y(ultimo.p.v), r:4.5,
+    fill:opt.colore, stroke:"var(--card)", "stroke-width":2 }));
+
+  /* etichette X: primo, ultimo e uno centrale */
+  [primo.i, Math.round((primo.i + ultimo.i)/2), ultimo.i].forEach(function(i, j){
+    svg.appendChild(nodo("text", { x:X(i), y:H-6,
+      "text-anchor": j === 0 ? "start" : j === 2 ? "end" : "middle",
+      fill:"var(--ink3)", "font-size":10.5 }, etGiornoBreve(punti[i].k)));
+  });
+
+  /* strato di lettura: mirino verticale */
+  var mirino = nodo("line", { x1:0, x2:0, y1:T, y2:T+h, stroke:"var(--ink3)",
+    "stroke-width":1, opacity:0 });
+  var bollo = nodo("circle", { r:4.5, fill:opt.colore, stroke:"var(--card)",
+    "stroke-width":2, opacity:0 });
+  svg.appendChild(mirino); svg.appendChild(bollo);
+
+  function mostra(i){
+    var p = punti[i];
+    if (!p || p.v === null) return;
+    mirino.setAttribute("x1", X(i)); mirino.setAttribute("x2", X(i));
+    mirino.setAttribute("opacity", 0.45);
+    bollo.setAttribute("cx", X(i)); bollo.setAttribute("cy", Y(p.v));
+    bollo.setAttribute("opacity", 1);
+    lettura.textContent = "";
+    lettura.appendChild(document.createTextNode(etGiorno(p.k) + " · "));
+    var b = document.createElement("b");
+    b.textContent = n2(p.v, opt.dec) + " " + opt.unita;
+    lettura.appendChild(b);
+    lettura.appendChild(document.createTextNode(
+      "  (" + n2(opt.serie[p.k], 2) + " €/MWh" +
+      (opt.reale ? ", " + (opt.reale(p.k) ? "pubblicato" : "stimato") : "") + ")"));
+  }
+  function azzera(){
+    mirino.setAttribute("opacity", 0);
+    bollo.setAttribute("opacity", 0);
+    mostraUltimo();
+  }
+  function mostraUltimo(){
+    lettura.textContent = "";
+    lettura.appendChild(document.createTextNode(etGiorno(ultimo.p.k) + " · "));
+    var b = document.createElement("b");
+    b.textContent = n2(ultimo.p.v, opt.dec) + " " + opt.unita;
+    lettura.appendChild(b);
+    lettura.appendChild(document.createTextNode(
+      "  (" + n2(opt.serie[ultimo.p.k], 2) + " €/MWh" +
+      (opt.reale ? ", " + (opt.reale(ultimo.p.k) ? "pubblicato" : "stimato") : "") + ")"));
+  }
+
+  var pres = nodo("rect", { x:L, y:T, width:w, height:h, fill:"transparent",
+    style:"cursor:crosshair" });
+  svg.appendChild(pres);
+  function daEvento(ev){
+    var r = svg.getBoundingClientRect();
+    var px = (ev.clientX - r.left) * (W / r.width);
+    var i = Math.round((px - L) / (w || 1) * (punti.length - 1));
+    return Math.max(0, Math.min(punti.length - 1, i));
+  }
+  pres.addEventListener("pointerdown", function(ev){ mostra(daEvento(ev)); });
+  pres.addEventListener("pointermove", function(ev){
+    if (ev.pointerType === "mouse" || ev.buttons) mostra(daEvento(ev));
+  });
+  pres.addEventListener("pointerleave", azzera);
+  pres.addEventListener("pointercancel", azzera);
+
+  cont.appendChild(svg);
+  mostraUltimo();
+
+  var s = document.getElementById(opt.idSintesi);
+  s.textContent = "";
+  [["min", st.min], ["media", st.media], ["max", st.max]].forEach(function(r){
+    var d = document.createElement("div");
+    d.appendChild(document.createTextNode(r[0] + " "));
+    var b = document.createElement("b");
+    b.textContent = n2(r[1], opt.dec);
+    d.appendChild(b);
+    s.appendChild(d);
+  });
+}
+
+/* ============ grafico a barre (13 mesi) ============ */
+
+function graficoBarre(opt){
+  var cont = document.getElementById(opt.idGrafico);
+  var lettura = document.getElementById(opt.idLettura);
+  cont.textContent = "";
+
+  var righe = opt.righe.map(function(r){
+    return { ym:r.ym, v:(typeof r.val === "number" && !isNaN(r.val)) ? r.val * opt.conv : null,
+             gg:r.gg, fisso:r.fisso, parziale:r.parziale };
+  });
+  var validi = righe.filter(function(r){ return r.v !== null; });
+  if (!validi.length){
+    lettura.textContent = "Dati non ancora disponibili.";
+    document.getElementById(opt.idSintesi).textContent = "";
+    return;
+  }
+
+  var st = statistiche(validi.map(function(r){ return r.v; }));
+  var ax = assi(0, st.max, 3);
+  var dec = decimaliPasso(ax.passo);
+
+  var W = larghezzaDi(cont), H = 176;
+  var etichette = ax.tick.map(function(t){ return n2(t, dec); });
+  var largMax = Math.max.apply(null, etichette.map(function(s){ return s.length; }));
+  var L = 10 + largMax * 7, R = 10, T = 14, B = 26;
+  var w = W - L - R, h = H - T - B;
+
+  var svg = nodo("svg", { viewBox:"0 0 " + W + " " + H, width:W, height:H,
+                          role:"img", "aria-label":opt.nome + ", medie mensili" });
+
+  var banda = w / righe.length;
+  var larg = Math.min(24, Math.max(6, banda - 4));   // 2px di aria per lato
+  var Y = function(v){ return T + h * (1 - (v - ax.lo) / (ax.hi - ax.lo)); };
+  var base = Y(ax.lo);
+
+  ax.tick.forEach(function(t, i){
+    svg.appendChild(nodo("line", { x1:L, x2:L+w, y1:Y(t), y2:Y(t),
+      stroke:"var(--griglia)", "stroke-width":1 }));
+    svg.appendChild(nodo("text", { x:L-7, y:Y(t)+3.6, "text-anchor":"end",
+      fill:"var(--ink3)", "font-size":10.5 }, etichette[i]));
+  });
+
+  var barre = [];
+  righe.forEach(function(r, i){
+    var cx = L + banda * i + banda/2;
+    if (r.v === null) return;
+    var y = Y(r.v), alt = Math.max(2, base - y);
+    /* estremità arrotondata in alto, squadrata sulla linea di base */
+    var rad = Math.min(4, larg/2, alt);
+    var d = "M" + (cx - larg/2) + " " + base +
+            " L" + (cx - larg/2) + " " + (y + rad) +
+            " Q" + (cx - larg/2) + " " + y + " " + (cx - larg/2 + rad) + " " + y +
+            " L" + (cx + larg/2 - rad) + " " + y +
+            " Q" + (cx + larg/2) + " " + y + " " + (cx + larg/2) + " " + (y + rad) +
+            " L" + (cx + larg/2) + " " + base + " Z";
+    var b = nodo("path", { d:d, fill:opt.colore, opacity: r.parziale ? 0.45 : 1 });
+    svg.appendChild(b);
+    barre.push({ nodo:b, riga:r, cx:cx });
+  });
+
+  righe.forEach(function(r, i){
+    if (i % 3 !== 0 && i !== righe.length - 1) return;
+    svg.appendChild(nodo("text", { x:L + banda*i + banda/2, y:H-9, "text-anchor":"middle",
+      fill:"var(--ink3)", "font-size":10 }, etMeseBreve(r.ym)));
+  });
+
+  function mostra(r){
+    lettura.textContent = "";
+    lettura.appendChild(document.createTextNode(etMese(r.ym) + " · "));
+    var b = document.createElement("b");
+    b.textContent = n2(r.v, opt.dec) + " " + opt.unita;
+    lettura.appendChild(b);
+    var coda = "  (" + n2(r.v / opt.conv, 2) + " €/MWh";
+    if (r.parziale) coda += ", mese in corso";
+    if (r.fisso) coda += ", valore fissato";
+    lettura.appendChild(document.createTextNode(coda + ")"));
+  }
+
+  var pres = nodo("rect", { x:L, y:T, width:w, height:h, fill:"transparent",
+    style:"cursor:pointer" });
+  svg.appendChild(pres);
+  function daEvento(ev){
+    var rb = svg.getBoundingClientRect();
+    var px = (ev.clientX - rb.left) * (W / rb.width);
+    var i = Math.floor((px - L) / (banda || 1));
+    return righe[Math.max(0, Math.min(righe.length - 1, i))];
+  }
+  function evidenzia(r){
+    barre.forEach(function(b){
+      b.nodo.setAttribute("opacity",
+        b.riga === r ? 1 : (b.riga.parziale ? 0.3 : 0.45));
+    });
+  }
+  function azzera(){
+    barre.forEach(function(b){ b.nodo.setAttribute("opacity", b.riga.parziale ? 0.45 : 1); });
+    mostraUltimo();
+  }
+  function tocca(ev){
+    var r = daEvento(ev);
+    if (!r || r.v === null) return;
+    evidenzia(r); mostra(r);
+  }
+  pres.addEventListener("pointerdown", tocca);
+  pres.addEventListener("pointermove", function(ev){
+    if (ev.pointerType === "mouse" || ev.buttons) tocca(ev);
+  });
+  pres.addEventListener("pointerleave", azzera);
+  pres.addEventListener("pointercancel", azzera);
+
+  function mostraUltimo(){ mostra(validi[validi.length - 1]); }
+
+  cont.appendChild(svg);
+  mostraUltimo();
+
+  var chiusi = validi.filter(function(r){ return !r.parziale; });
+  var stc = statistiche(chiusi.map(function(r){ return r.v; })) || st;
+  var s = document.getElementById(opt.idSintesi);
+  s.textContent = "";
+  [["min", stc.min], ["media", stc.media], ["max", stc.max]].forEach(function(r){
+    var d = document.createElement("div");
+    d.appendChild(document.createTextNode(r[0] + " "));
+    var b = document.createElement("b");
+    b.textContent = n2(r[1], opt.dec);
+    d.appendChild(b);
+    s.appendChild(d);
+  });
+}
+
+/* ============ sparkline dei riquadri ============ */
+
+function sparkline(idCont, chiavi, serie, conv, colore){
+  var cont = document.getElementById(idCont);
+  cont.textContent = "";
+  var v = chiavi.map(function(k){
+    var x = serie[k];
+    return (typeof x === "number" && !isNaN(x)) ? x * conv : null;
+  });
+  var ok = v.filter(function(x){ return x !== null; });
+  if (ok.length < 2) return;
+  var min = Math.min.apply(null, ok), max = Math.max.apply(null, ok);
+  if (min === max){ min -= 1; max += 1; }
+  var W = larghezzaDi(cont), H = 30, P = 4;
+  var svg = nodo("svg", { viewBox:"0 0 " + W + " " + H, width:W, height:H,
+                          "aria-hidden":"true", focusable:"false" });
+  var X = function(i){ return W * i / (v.length - 1); };
+  var Y = function(x){ return P + (H - 2*P) * (1 - (x - min) / (max - min)); };
+  var d = "", aperto = false, ult = null;
+  v.forEach(function(x, i){
+    if (x === null){ aperto = false; return; }
+    d += (aperto ? "L" : "M") + X(i).toFixed(1) + " " + Y(x).toFixed(1) + " ";
+    aperto = true; ult = {i:i, x:x};
+  });
+  svg.appendChild(nodo("path", { d:d, fill:"none", stroke:colore, "stroke-width":1.75,
+    "stroke-linejoin":"round", "stroke-linecap":"round", opacity:0.75 }));
+  if (ult) svg.appendChild(nodo("circle", { cx:X(ult.i), cy:Y(ult.x), r:2.8,
+    fill:colore, stroke:"var(--card)", "stroke-width":1.5 }));
+  cont.appendChild(svg);
+}
+
+/* ============ riquadri di testa ============ */
+
+function tile(ids, serie, conv, dec, unita){
+  var gg = ultimiGiorni(serie, 2);
+  var ult = gg.length ? serie[gg[gg.length-1]] : null;
+  var pre = gg.length > 1 ? serie[gg[0]] : null;
+
+  var v = document.getElementById(ids.v);
+  v.textContent = "";
+  if (ult === null){ v.appendChild(document.createTextNode("–")); }
+  else {
+    v.appendChild(document.createTextNode(n2(ult * conv, dec)));
+    var s = document.createElement("small"); s.textContent = unita;
+    v.appendChild(s);
+  }
+  document.getElementById(ids.data).textContent = gg.length ? etGiornoBreve(gg[gg.length-1]) : "";
+  document.getElementById(ids.alt).textContent = ult === null ? "" : n2(ult, 2) + " €/MWh";
+
+  var d = document.getElementById(ids.delta);
+  if (ult === null || pre === null || !pre){ d.textContent = ""; d.className = "d num"; return; }
+  var pc = (ult - pre) / Math.abs(pre) * 100;
+  d.textContent = (pc >= 0 ? "▲ +" : "▼ −") + n2(Math.abs(pc), 1) + "% vs ieri";
+  d.className = "d num " + (pc >= 0 ? "su" : "giu");
+}
+
+/* ============ rendering ============ */
+
+function disegna(){
+  var man = parseManuali(cfg.manuali);
+  var cPun = convPun(), cPsv = convPsv();
+  var g30 = finestraGiorni(30);
+  var oggiYm = meseDi(isoOggi());
+
+  tile({v:"punVal", data:"punData", alt:"punAlt", delta:"punDelta"}, dati.pun, cPun, 5, "€/kWh");
+  tile({v:"psvVal", data:"psvData", alt:"psvAlt", delta:"psvDelta"}, dati.psv, cPsv, 4, "€/mc");
+  sparkline("punSpark", g30, dati.pun, cPun, "var(--ee)");
+  sparkline("psvSpark", g30, dati.psv, cPsv, "var(--gas)");
+
+  /* --- 30 giorni --- */
+  graficoLinea({ idGrafico:"gPunG", idLettura:"letturaPunG", idSintesi:"sintPunG",
+    nome:"PUN", chiavi:g30, serie:dati.pun, conv:cPun, dec:5, unita:"€/kWh", colore:"var(--ee)" });
+  graficoLinea({ idGrafico:"gPsvG", idLettura:"letturaPsvG", idSintesi:"sintPsvG",
+    nome:"PSV", chiavi:g30, serie:dati.psv, conv:cPsv, dec:4, unita:"€/mc", colore:"var(--gas)",
+    reale:function(g){ return dati.psvReale[g] !== undefined || dati.psvMan[g] !== undefined; } });
+
+  var tg = document.getElementById("tabGiorni");
+  tg.textContent = "";
+  var vuoto = true;
+  g30.slice().reverse().forEach(function(g){
+    var p = dati.pun[g], s = dati.psv[g];
+    if (p === undefined && s === undefined) return;
+    vuoto = false;
+    var tr = document.createElement("tr");
+    var segno = (dati.psvReale[g] !== undefined) ? " \u25CF"
+              : (dati.psvMan[g] !== undefined) ? " \u2022" : "";
+    [etGiorno(g),
+     p === undefined ? "–" : n2(p * cPun, 5),
+     s === undefined ? "–" : n2(s * cPsv, 4) + segno].forEach(function(txt, i){
+      var td = document.createElement("td");
+      td.textContent = txt;
+      if (i) td.className = "num" + (txt === "–" ? " manca" : "");
+      tr.appendChild(td);
+    });
+    tg.appendChild(tr);
+  });
+  if (vuoto){
+    var tr0 = document.createElement("tr");
+    var td0 = document.createElement("td");
+    td0.colSpan = 3; td0.className = "manca";
+    td0.textContent = "Nessun dato ancora scaricato.";
+    tr0.appendChild(td0); tg.appendChild(tr0);
+  }
+
+  /* --- 12 mesi --- */
+  var mPun = medieMensili(dati.pun, 12), mPsv = medieMensili(dati.psv, 12);
+  /* ordine di precedenza: valore scritto a mano, poi PSV pubblicato, poi media stimata */
+  var righe = mPun.map(function(r, i){
+    var o = man[r.ym] || {};
+    var pubS = dati.psvMens[r.ym], pubP = dati.punMens[r.ym];
+    var psv = (o.psv !== undefined) ? o.psv : (pubS !== undefined) ? pubS : mPsv[i].val;
+    var pun = (o.pun !== undefined) ? o.pun : (pubP !== undefined) ? pubP : r.val;
+    return {
+      ym: r.ym,
+      pun: pun,
+      psv: psv,
+      gg: Math.max(r.gg, mPsv[i].gg),
+      fisso: (o.pun !== undefined || o.psv !== undefined),
+      reale: (o.psv === undefined && pubS !== undefined) ||
+             (o.pun === undefined && pubP !== undefined),
+      parziale: r.ym === oggiYm
+    };
+  });
+
+  graficoBarre({ idGrafico:"gPunM", idLettura:"letturaPunM", idSintesi:"sintPunM",
+    nome:"PUN", conv:cPun, dec:5, unita:"€/kWh", colore:"var(--ee)",
+    righe: righe.map(function(r){ return {ym:r.ym, val:r.pun, gg:r.gg, fisso:r.fisso, parziale:r.parziale}; }) });
+  graficoBarre({ idGrafico:"gPsvM", idLettura:"letturaPsvM", idSintesi:"sintPsvM",
+    nome:"PSV", conv:cPsv, dec:4, unita:"€/mc", colore:"var(--gas)",
+    righe: righe.map(function(r){ return {ym:r.ym, val:r.psv, gg:r.gg, fisso:r.fisso, parziale:r.parziale}; }) });
+
+  var tm = document.getElementById("tabMesi");
+  tm.textContent = "";
+  righe.slice().reverse().forEach(function(r){
+    var tr = document.createElement("tr");
+    if (r.parziale) tr.className = "spicca";
+    var td1 = document.createElement("td");
+    td1.textContent = etMese(r.ym) + (r.fisso ? " \u2022" : r.reale ? " \u25CF" : "");
+    tr.appendChild(td1);
+    [[r.pun, cPun, 5], [r.psv, cPsv, 4]].forEach(function(c){
+      var td = document.createElement("td");
+      td.className = "num" + (c[0] === null || c[0] === undefined ? " manca" : "");
+      td.textContent = (c[0] === null || c[0] === undefined) ? "–" : n2(c[0] * c[1], c[2]);
+      tr.appendChild(td);
+    });
+    var td4 = document.createElement("td");
+    td4.className = "num manca";
+    td4.textContent = r.gg || "–";
+    tr.appendChild(td4);
+    tm.appendChild(tr);
+  });
+  document.getElementById("notaMesi").textContent =
+    "Riga evidenziata: mese in corso. \u25CF indice pubblicato da Segugio. " +
+    "\u2022 valore fissato a mano. Senza segno: calcolato dalle quotazioni giornaliere.";
+
+  var sp = dati.spreadUsato, sc = dati.scostoPun;
+  document.getElementById("viaDati").textContent =
+    (dati.fonteSegPun ? "PUN pubblicato via " + dati.fonteSegPun + ". " : "") +
+    (dati.viaPun ? "Prezzo zonale via " + dati.viaPun + ". " : "") +
+    (sc && sc.auto ? "Correzione zona\u2192nazionale " + n2(sc.v, 2) +
+       " \u20AC/MWh su " + etMese(sc.su) + ". " : "") +
+    (dati.fonteSegPsv ? "PSV pubblicato via " + dati.fonteSegPsv + ". " : "") +
+    (dati.fontePsv ? "TTF via " + dati.fontePsv + ". " : "") +
+    (sp ? "Differenziale PSV\u2212TTF " + n2(sp.v, 2) + " \u20AC/MWh" +
+          (sp.auto ? " su " + etMese(sp.su) : " a mano") + "." : "");
+}
+
+/* ============ aggiornamento ============ */
+
+function finestraDaScaricare(){
+  var oggi = isoOggi();
+  var completo = !dati.agg || dati.zona !== cfg.zona || !Object.keys(dati.pun).length;
+  var da;
+  if (completo){
+    da = meseIndietro(meseDi(oggi), 12) + "-01";
+  } else {
+    var d = new Date(oggi + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - 12);
+    da = d.toISOString().slice(0,10);
+    var inizio = meseDi(oggi) + "-01";
+    if (inizio < da) da = inizio;
+  }
+  var fine = new Date(oggi + "T12:00:00Z");
+  fine.setUTCDate(fine.getUTCDate() + 1);
+  return { da:da, a:fine.toISOString().slice(0,10), completo:completo };
+}
+
+function aggiorna(){
+  var f = finestraDaScaricare();
+  stato(f.completo ? "Scarico lo storico…" : "Aggiorno…", true);
+  var problemi = [];
+
+  var pPun = scaricaPun(cfg.zona, mesiDaScaricare(f.completo), f.da, f.a)
+    .then(function(r){
+      Object.assign(dati.punZona, r.serie);
+      dati.zona = cfg.zona;
+      dati.viaPun = r.via;
+    })
+    .catch(function(e){ problemi.push("PUN: " + e.message); });
+
+  /* indici italiani pubblicati: sono il dato che conta, si provano sempre */
+  var oggiYm = meseDi(isoOggi());
+
+  var pSegPun = scaricaSegugio("pun")
+    .then(function(r){
+      var n = 0;
+      Object.keys(r.mensile).forEach(function(ym){
+        dati.punMens[ym] = r.mensile[ym].val; n++;
+      });
+      if (r.corrente) dati.punMens[oggiYm] = r.corrente.v * (r.corrente.k || 1);
+      dati.fonteSegPun = r.fonte + " · " + n + " mesi";
+    })
+    .catch(function(e){ problemi.push("PUN pubblicato: " + e.message); });
+
+  var pSegPsv = scaricaSegugio("psv")
+    .then(function(r){
+      var coef = convPsv(), n = 0;
+      /* da €/Smc a €/MWh con il coefficiente dell'utente, così il valore
+         che compare in €/mc è identico a quello pubblicato */
+      Object.keys(r.mensile).forEach(function(ym){
+        var m = r.mensile[ym];
+        dati.psvMens[ym] = m.grezzo ? m.val / coef : m.val; n++;
+      });
+      if (r.corrente) dati.psvMens[oggiYm] = r.corrente.k === null
+        ? r.corrente.v / coef : r.corrente.v * r.corrente.k;
+      dati.fonteSegPsv = r.fonte + " · " + n + " mesi";
+    })
+    .catch(function(e){ problemi.push("PSV pubblicato: " + e.message); });
+
+  /* TTF: serve a dare la forma giornaliera alla curva */
+  var pTtf = scaricaTtf()
+    .then(function(r){
+      var chiavi = Object.keys(r.serie).sort();
+      if (!chiavi.length) throw new Error("serie vuota da " + r.fonte);
+      var pieno = propaga(r.serie, chiavi[0], isoOggi());
+      var n = 0;
+      Object.keys(pieno).forEach(function(g){ dati.ttf[g] = pieno[g]; n++; });
+      /* una serie che non produce nemmeno un giorno è un guasto, non un successo */
+      if (!n) throw new Error("nessun giorno ricostruito da " + r.fonte);
+      dati.fontePsv = r.fonte + " · " + chiavi.length + " quotazioni";
+    })
+    .catch(function(e){ problemi.push("TTF: " + e.message); });
+
+  return Promise.all([pPun, pSegPun, pSegPsv, pTtf]).then(function(){
+    ricostruisciPun();
+    ricostruisciPsv();
+    dati.agg = new Date().toISOString();
+    scrivi(CACHE_KEY, dati);
+    disegna();
+    stato(problemi.length
+      ? problemi.join(" · ") + " — mostro la cache"
+      : "Aggiornato " + new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"}),
+      false);
+  });
+}
+
+/* ============ interazioni ============ */
+
+function caricaCampi(){
+  document.getElementById("zona").value = cfg.zona;
+  document.getElementById("spread").value = cfg.spread;
+  document.getElementById("coef").value = cfg.coef;
+  document.getElementById("manuali").value = cfg.manuali;
+  document.getElementById("spreadAuto").checked = cfg.spreadAuto !== false;
+  document.getElementById("punAuto").checked = cfg.punAuto !== false;
+}
+
+document.getElementById("btnSalva").addEventListener("click", function(){
+  var zonaPre = cfg.zona, spreadPre = +cfg.spread;
+  cfg.zona = document.getElementById("zona").value;
+  cfg.spread = parseFloat(document.getElementById("spread").value) || 0;
+  cfg.coef = parseFloat(document.getElementById("coef").value) || 0.0105833;
+  cfg.manuali = document.getElementById("manuali").value;
+  scrivi(CFG_KEY, cfg);
+  if (cfg.zona !== zonaPre){ dati.pun = {}; dati.punZona = {}; dati.zona = null; }
+  if (cfg.spread !== spreadPre){ dati.psv = {}; }
+  cfg.punAuto = document.getElementById("punAuto").checked;
+  cfg.spreadAuto = document.getElementById("spreadAuto").checked;
+
+  /* il valore inserito a mano sopravvive allo svuotamento dovuto al differenziale */
+  var manu = parseFloat(String(document.getElementById("psvOggi").value).replace(",","."));
+  if (!isNaN(manu) && manu > 0) dati.psvMan[isoOggi()] = manu;
+  ricostruisciPsv();
+  scrivi(CACHE_KEY, dati);
+  disegna();
+  aggiorna();
+});
+
+document.getElementById("btnReset").addEventListener("click", function(){
+  dati = { pun:{}, psv:{}, ttf:{}, psvReale:{}, psvMens:{}, psvMan:{},
+           punZona:{}, punMens:{}, agg:null, zona:null };
+  scrivi(CACHE_KEY, dati);
+  disegna();
+  aggiorna();
+});
+
+document.getElementById("btnAgg").addEventListener("click", function(){ aggiorna(); });
+
+document.getElementById("btnCsv").addEventListener("click", function(){
+  var unici = {};
+  Object.keys(dati.pun).forEach(function(g){ unici[g] = 1; });
+  Object.keys(dati.psv).forEach(function(g){ unici[g] = 1; });
+  var righe = ["Data;PUN €/MWh;PSV €/MWh"];
+  Object.keys(unici).sort().forEach(function(g){
+    righe.push(g + ";" +
+      (dati.pun[g] === undefined ? "" : n2(dati.pun[g], 4)) + ";" +
+      (dati.psv[g] === undefined ? "" : n2(dati.psv[g], 4)));
+  });
+  var url = URL.createObjectURL(new Blob(["﻿" + righe.join("\n")],
+    {type:"text/csv;charset=utf-8"}));
+  var a = document.createElement("a");
+  a.href = url; a.download = "pun-psv.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+});
+
+document.getElementById("btnDiag").addEventListener("click", function(){
+  var out = document.getElementById("diag");
+  var f = finestraDaScaricare();
+  var lista = [{
+    et: "Utilitarian Spot · " + (ZONE_SPOT[cfg.zona] || cfg.zona),
+    esegui: function(){
+      return chiediSpot(urlSpot(cfg.zona, meseDi(isoOggi())))
+        .then(function(a){ return a.length + " valori"; });
+    }
+  }];
+  tentativiEc(cfg.zona, f.da, f.a).forEach(function(t){
+    lista.push({ et:t.et, esegui:function(){
+      return chiediEc(t).then(function(j){ return j.price.length + " valori"; });
+    }});
+  });
+
+  out.textContent = "Provo " + lista.length + " fonti…";
+  var esiti = [];
+  lista.reduce(function(catena, v){
+    return catena.then(function(){
+      return v.esegui()
+        .then(function(m){ esiti.push(["ok", v.et + " — " + m]); })
+        .catch(function(e){ esiti.push(["no", v.et + " — " + e.message]); });
+    });
+  }, Promise.resolve()).then(function(){
+    out.textContent = "";
+    esiti.forEach(function(r){
+      var d = document.createElement("div");
+      d.textContent = (r[0] === "ok" ? "✓ " : "✗ ") + r[1];
+      if (r[0] === "ok") d.style.color = "var(--giu)";
+      out.appendChild(d);
+    });
+  });
+});
+
+document.getElementById("btnDiagPsv").addEventListener("click", function(){
+  var out = document.getElementById("diagPsv");
+  var lista = fontiTtf();
+  out.textContent = "Provo " + lista.length + " fonti…";
+  var esiti = [];
+  lista.reduce(function(catena, v){
+    return catena.then(function(){
+      return v.leggi()
+        .then(function(s){
+          var k = Object.keys(s).sort();
+          esiti.push(["ok", v.et + " — " + k.length + " quotazioni, dal " +
+                      k[0] + " al " + k[k.length-1]]);
+        })
+        .catch(function(e){ esiti.push(["no", v.et + " — " + e.message]); });
+    });
+  }, Promise.resolve()).then(function(){
+    out.textContent = "";
+    esiti.forEach(function(r){
+      var d = document.createElement("div");
+      d.textContent = (r[0] === "ok" ? "✓ " : "✗ ") + r[1];
+      if (r[0] === "ok") d.style.color = "var(--giu)";
+      out.appendChild(d);
+    });
+  });
+});
+
+document.getElementById("btnDiagSeg").addEventListener("click", function(){
+  var out = document.getElementById("diagSeg");
+  out.textContent = "Scarico le pagine…";
+  var esiti = [];
+  ["pun","psv"].reduce(function(catena, tipo){
+    return catena.then(function(){
+      return scaricaSegugio(tipo).then(function(r){
+        var ym = Object.keys(r.mensile).sort();
+        var u = ym.length ? ym[ym.length-1] : null;
+        esiti.push(["ok", SEGUGIO[tipo].nome + " \u2014 " + r.fonte + " \u2014 " +
+          ym.length + " mesi" + (ym.length ? ", da " + etMese(ym[0]) + " a " + etMese(u) : "")]);
+        if (u){
+          var m = r.mensile[u];
+          var mwh = m.grezzo ? m.val / convPsv() : m.val;
+          esiti.push(["info", "   " + etMese(u) + ": " + n2(mwh, 2) + " \u20AC/MWh"]);
+        }
+        if (r.corrente){
+          var cv = r.corrente.k === null ? r.corrente.v / convPsv()
+                                         : r.corrente.v * (r.corrente.k || 1);
+          esiti.push(["info", "   mese in corso: " + n2(cv, 2) + " \u20AC/MWh"]);
+        }
+      }).catch(function(e){
+        esiti.push(["no", SEGUGIO[tipo].nome + " \u2014 " + e.message]);
+      });
+    });
+  }, Promise.resolve()).then(function(){
+    out.textContent = "";
+    esiti.forEach(function(r){
+      var d = document.createElement("div");
+      d.textContent = (r[0] === "ok" ? "\u2713 " : r[0] === "no" ? "\u2717 " : "") + r[1];
+      if (r[0] === "ok") d.style.color = "var(--giu)";
+      out.appendChild(d);
+    });
+  });
+});
+
+document.getElementById("fileCsv").addEventListener("change", function(ev){
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var lettore = new FileReader();
+  lettore.onload = function(){
+    var n = 0;
+    String(lettore.result).split(/\r?\n/).forEach(function(riga){
+      var c = riga.split(/[;,\t]/);
+      if (c.length < 2) return;
+      var g = (c[0] || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(g)) return;
+      var pun = parseFloat((c[1] || "").trim().replace(/\./g,"").replace(",","."));
+      var psv = parseFloat((c[2] || "").trim().replace(/\./g,"").replace(",","."));
+      if (!isNaN(pun)) { dati.pun[g] = pun; n++; }
+      if (!isNaN(psv)) { dati.psv[g] = psv; n++; }
+    });
+    scrivi(CACHE_KEY, dati);
+    disegna();
+    stato(n ? "Importati " + n + " valori" : "Nessuna riga valida nel CSV", false);
+    ev.target.value = "";
+  };
+  lettore.readAsText(file);
+});
+
+/* ridisegna i grafici quando cambia la larghezza o il tema */
+var attesa = null;
+function ridisegnaDopo(){
+  clearTimeout(attesa);
+  attesa = setTimeout(disegna, 180);
+}
+window.addEventListener("resize", ridisegnaDopo);
+window.addEventListener("orientationchange", ridisegnaDopo);
+if (window.matchMedia){
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", ridisegnaDopo);
+}
+
+/* aggiorna quando torni sull'app senza ricaricarla */
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState !== "visible") return;
+  if (dati.agg && Date.now() - new Date(dati.agg).getTime() < 30*60*1000) return;
+  aggiorna();
+});
+
+/* Storico incluso nell'app: la rende utilizzabile al primo avvio e senza rete.
+   Non sovrascrive mai un valore già presente, che è più recente per definizione. */
+function innestaSeed(){
+  var grezzo = null;
+  try { if (PONTE) grezzo = PONTE.seed(); } catch(e){}
+  if (!grezzo) return Promise.resolve(false);
+  var j;
+  try { j = JSON.parse(grezzo); } catch(e){ return Promise.resolve(false); }
+  var coef = convPsv(), n = 0;
+  Object.keys(j.pun || {}).forEach(function(ym){
+    if (dati.punMens[ym] === undefined){ dati.punMens[ym] = j.pun[ym]; n++; }
+  });
+  Object.keys(j.psv || {}).forEach(function(ym){
+    if (dati.psvMens[ym] === undefined){ dati.psvMens[ym] = j.psv[ym] / coef; n++; }
+  });
+  if (n){ dati.daSeed = n; scrivi(CACHE_KEY, dati); }
+  return Promise.resolve(n > 0);
+}
+
+caricaCampi();
+innestaSeed();
+disegna();
+aggiorna();
+</script>
+</body>
+</html>

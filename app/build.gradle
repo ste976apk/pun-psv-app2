@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'it.ste976.punpsv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "it.ste976.punpsv"
+        minSdk 26
+        targetSdk 34
+        // la compilazione numera le versioni, così si distinguono fra loro
+        versionCode (System.getenv("PUNPSV_BUILD") ?: "1").toInteger()
+        versionName "1.0." + (System.getenv("PUNPSV_BUILD") ?: "0")
+    }
+
+    signingConfigs {
+        rilascio {
+            storeFile file(System.getenv("PUNPSV_KEYSTORE") ?: "../chiave.jks")
+            storePassword System.getenv("PUNPSV_STOREPASS") ?: "punpsv2026"
+            keyAlias System.getenv("PUNPSV_ALIAS") ?: "punpsv"
+            keyPassword System.getenv("PUNPSV_KEYPASS") ?: "punpsv2026"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.rilascio
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // nessuna dipendenza esterna: solo classi del framework Android
+}
