@@ -1,7 +1,7 @@
 # Esito della compilazione
 
-- Build numero: 5
-- Quando: 2026-12-11 17:17 UTC
+- Build numero: 6
+- Quando: 2026-12-12 11:11 UTC
 
 ## Esito dei passi
 
@@ -11,7 +11,7 @@
 | Gradle | success |
 | Compila | success |
 
-APK prodotto: `app/build/outputs/apk/release/app-release.apk` (36K)
+APK prodotto: `app/build/outputs/apk/release/app-release.apk` (40K)
 
 ## Log
 
@@ -80,7 +80,7 @@ Loading package information...                                                  
 
 sdk.dir=/usr/local/lib/android/sdk
 ===== firma =====
--rw-r--r-- 1 runner runner 2696 Dec 11 17:17 chiave.jks
+-rw-r--r-- 1 runner runner 2696 Dec 12 11:11 chiave.jks
 ===== compilazione =====
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -93,8 +93,8 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkReleaseDuplicateClasses
 > Task :app:javaPreCompileRelease FROM-CACHE
-> Task :app:checkReleaseAarMetadata
 > Task :app:generateReleaseResValues FROM-CACHE
+> Task :app:checkReleaseAarMetadata
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources FROM-CACHE
 > Task :app:mergeReleaseResources FROM-CACHE
@@ -112,7 +112,7 @@ Daemon will be stopped at the end of the build
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
-> Task :app:compressReleaseAssets FROM-CACHE
+> Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:processReleaseJavaRes NO-SOURCE
 > Task :app:collectReleaseDependencies
@@ -132,8 +132,8 @@ Daemon will be stopped at the end of the build
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compila-1797009444605.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compila-1797073885620.json
 
-BUILD SUCCESSFUL in 12s
-38 actionable tasks: 23 executed, 15 from cache
+BUILD SUCCESSFUL in 11s
+38 actionable tasks: 24 executed, 14 from cache
 ```
