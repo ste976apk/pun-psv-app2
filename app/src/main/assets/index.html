@@ -74,6 +74,12 @@
   .sez{margin-bottom:22px}
   .sez > h2{font-size:12px; font-weight:620; letter-spacing:.07em; text-transform:uppercase;
             color:var(--ink3); margin:0 0 9px 3px}
+  .periodi{display:flex; gap:6px; margin:0 0 10px; flex-wrap:wrap}
+  .periodi button{padding:7px 12px; font-size:13px; font-weight:540; border-radius:9px;
+                  background:var(--card); border:1px solid var(--linea); color:var(--ink2);
+                  box-shadow:none}
+  .periodi button[aria-pressed="true"]{background:var(--ee); border-color:transparent;
+                                       color:#fff; font-weight:600}
 
   .carta{background:var(--card); border:1px solid var(--linea); border-radius:var(--r);
          padding:13px 13px 9px; box-shadow:var(--ombra); margin-bottom:10px}
@@ -160,6 +166,13 @@
   </div>
 </div>
 
+<div class="periodi" id="modi" role="group" aria-label="Cosa mostrare">
+  <button type="button" data-modo="indice">Indice</button>
+  <button type="button" data-modo="azienda">Bolletta azienda</button>
+  <button type="button" data-modo="casa">Bolletta casa</button>
+</div>
+<p class="nota" id="notaModo" style="margin:-4px 0 12px 3px"></p>
+
 <div class="barra">
   <button class="primario" id="btnAgg">Aggiorna</button>
   <button id="btnCsv">Esporta CSV</button>
@@ -172,7 +185,7 @@
   <div class="carta">
     <div class="capo">
       <div class="nome"><span class="chiave" style="background:var(--ee)"></span>PUN</div>
-      <div class="unita">€/kWh</div>
+      <div class="unita" data-un="pun">€/kWh</div>
     </div>
     <div class="lettura" id="letturaPunG"></div>
     <div id="gPunG"></div>
@@ -182,7 +195,7 @@
   <div class="carta">
     <div class="capo">
       <div class="nome"><span class="chiave" style="background:var(--gas)"></span>PSV</div>
-      <div class="unita">€/mc</div>
+      <div class="unita" data-un="psv">€/mc</div>
     </div>
     <div class="lettura" id="letturaPsvG"></div>
     <div id="gPsvG"></div>
@@ -193,8 +206,8 @@
     <table>
       <thead><tr>
         <th>Giorno</th>
-        <th>PUN €/kWh<span class="punto" style="background:var(--ee)"></span></th>
-        <th>PSV €/mc<span class="punto" style="background:var(--gas)"></span></th>
+        <th><span data-th="pun">PUN €/kWh</span><span class="punto" style="background:var(--ee)"></span></th>
+        <th><span data-th="psv">PSV €/mc</span><span class="punto" style="background:var(--gas)"></span></th>
       </tr></thead>
       <tbody id="tabGiorni"></tbody>
     </table>
@@ -203,12 +216,18 @@
 
 <!-- ======== 12 MESI ======== -->
 <div class="sez">
-  <h2>Medie mensili · ultimi 12 mesi</h2>
+  <h2>Medie mensili</h2>
+  <div class="periodi" id="periodi" role="group" aria-label="Periodo dello storico">
+    <button type="button" data-mesi="12">12 mesi</button>
+    <button type="button" data-mesi="24">2 anni</button>
+    <button type="button" data-mesi="48">4 anni</button>
+    <button type="button" data-mesi="0">Tutto</button>
+  </div>
 
   <div class="carta">
     <div class="capo">
       <div class="nome"><span class="chiave" style="background:var(--ee)"></span>PUN</div>
-      <div class="unita">€/kWh</div>
+      <div class="unita" data-un="pun">€/kWh</div>
     </div>
     <div class="lettura" id="letturaPunM"></div>
     <div id="gPunM"></div>
@@ -218,7 +237,7 @@
   <div class="carta">
     <div class="capo">
       <div class="nome"><span class="chiave" style="background:var(--gas)"></span>PSV</div>
-      <div class="unita">€/mc</div>
+      <div class="unita" data-un="psv">€/mc</div>
     </div>
     <div class="lettura" id="letturaPsvM"></div>
     <div id="gPsvM"></div>
@@ -229,8 +248,8 @@
     <table>
       <thead><tr>
         <th>Mese</th>
-        <th>PUN €/kWh<span class="punto" style="background:var(--ee)"></span></th>
-        <th>PSV €/mc<span class="punto" style="background:var(--gas)"></span></th>
+        <th><span data-th="pun">PUN €/kWh</span><span class="punto" style="background:var(--ee)"></span></th>
+        <th><span data-th="psv">PSV €/mc</span><span class="punto" style="background:var(--gas)"></span></th>
         <th>gg</th>
       </tr></thead>
       <tbody id="tabMesi"></tbody>
@@ -272,10 +291,19 @@
   </div>
 
   <div class="campo">
-    <label for="coef">Coefficiente €/MWh → €/mc</label>
-    <input id="coef" type="number" step="0.0000001" value="0.0105833">
+    <label for="coef">Coefficiente €/MWh → €/mc della fonte</label>
+    <input id="coef" type="number" step="0.0000001" value="0.0106912">
     <div class="aiuto">Valore usato da A2A per il PSVDA (PCS 0,03852 GJ/Smc).</div>
   </div>
+
+  <div class="campo" id="campiProfili"></div>
+  <style>
+    #campiProfili details { border:1px solid var(--bordo); border-radius:10px; padding:8px 10px; }
+    #campiProfili summary { cursor:pointer; font-weight:600; }
+    #campiProfili .campoProf { padding:6px 8px; font-size:14px; }
+    #campiProfili .campo > label { font-size:12.5px; margin-bottom:2px; }
+    #campiProfili .aiuto { font-size:11.5px; line-height:1.35; margin-top:2px; }
+  </style>
 
   <div class="campo">
     <label for="manuali">Valori mensili ufficiali (hanno la precedenza)</label>
@@ -446,15 +474,88 @@ function stato(testo, occupato){
 
 /* ============ stato ============ */
 
-var cfg = Object.assign({ zona:"IT-North", spread:2, coef:0.0105833, manuali:"" },
+var cfg = Object.assign({ zona:"IT-North", spread:2, coef:0.0106912, manuali:"",
+                          mesiStorico:0, modo:"indice", prof:{} },
                         leggi(CFG_KEY, {}));
 var dati = Object.assign({ pun:{}, psv:{}, agg:null, zona:null }, leggi(CACHE_KEY, {}));
+
+/* Il coefficiente di conversione della fonte era sbagliato dell'1%: i valori
+   in cache sono stati ricavati con quello. Li butto una volta sola, così si
+   ricostruiscono dal seed e dal prossimo scaricamento, senza restare misti. */
+var VER_DATI = 2;
+if (dati.ver !== VER_DATI){
+  dati.psv = {}; dati.psvMens = {}; dati.psvReale = {}; dati.ttf = {};
+  dati.ver = VER_DATI;
+  if (cfg.coef === 0.0105833) { cfg.coef = 0.0106912; scrivi(CFG_KEY, cfg); }
+  scrivi(CACHE_KEY, dati);
+}
 ["pun","psv","ttf","psvReale","psvMens","psvMan","punZona","punMens"].forEach(function(k){
   if (!dati[k] || typeof dati[k] !== "object") dati[k] = {};
 });
 
 function convPun(){ return 0.001; }
-function convPsv(){ return +cfg.coef || 0.0105833; }
+function convPsv(){ return +cfg.coef || 0.0106912; }
+
+/* ============ dall'indice al prezzo in bolletta ============
+   Valori ricavati dalle bollette e verificati su di esse:
+   EE casa 0,01% di scarto, gas azienda 0,02%, EE azienda 0,56%
+   (il residuo sono le penali di energia reattiva, non modellabili).
+
+   prezzo = ((indice x profilo + spread) x (1+perdite) x (1-sconto)
+             + componenti + accise + quote fisse ripartite) x (1+IVA)        */
+
+var PROFILI_BASE = {
+  azienda: {
+    etichetta: "Azienda",
+    pun: { conv:0.001, profilo:1.023, spread:0.001, perdite:0.038, sconto:0,
+           componenti:0.036897, accisa:0.0095, iva:0,
+           fissoMese:2794.38, fissoKw:0, kw:0, consumo:391773, dec:5, unita:"€/kWh" },
+    psv: { conv:0.0108925, profilo:1.015, spread:0.010292, perdite:0, sconto:0,
+           componenti:0.1030198, accisa:0.0126634, iva:0,
+           fissoMese:12655.30, fissoKw:0, kw:0, consumo:138972, dec:4, unita:"€/mc" }
+  },
+  casa: {
+    etichetta: "Casa",
+    pun: { conv:0.001, profilo:1, spread:0, perdite:0.10, sconto:0.15,
+           componenti:0.0625251, accisa:0.0227, iva:0.10,
+           fissoMese:8.01225, fissoKw:1.975556, kw:4.5, consumo:207, dec:5, unita:"€/kWh" },
+    psv: { conv:0.0110647, profilo:1, spread:0, perdite:0, sconto:0,
+           componenti:0.356932, accisa:0.204567, iva:0.134,
+           fissoMese:11.4675, fissoKw:0, kw:0, consumo:56, dec:4, unita:"€/mc" }
+  }
+};
+
+function profilo(tipo){
+  var m = cfg.modo;
+  if (m !== "azienda" && m !== "casa") return null;
+  var base = PROFILI_BASE[m][tipo];
+  var sovr = (cfg.prof && cfg.prof[m] && cfg.prof[m][tipo]) || {};
+  var out = {};
+  Object.keys(base).forEach(function(k){
+    var v = sovr[k];
+    out[k] = (v !== undefined && v !== null && v !== "" && !isNaN(+v)) ? +v : base[k];
+  });
+  return out;
+}
+
+/* Restituisce come mostrare un valore: f() porta da €/MWh all'unità scelta. */
+function vista(tipo){
+  var p = profilo(tipo);
+  if (!p){
+    var c = tipo === "pun" ? convPun() : convPsv();
+    return { f:function(v){ return v * c; }, inv:function(x){ return x / c; },
+             dec: tipo === "pun" ? 5 : 4,
+             unita: tipo === "pun" ? "€/kWh" : "€/mc", indice:true };
+  }
+  var fissoUnit = (p.fissoMese + p.fissoKw * p.kw) / (p.consumo || 1);
+  return {
+    f: function(v){
+      var materia = ((v * p.conv * p.profilo) + p.spread) * (1 + p.perdite) * (1 - p.sconto);
+      return (materia + p.componenti + p.accisa + fissoUnit) * (1 + p.iva);
+    },
+    dec: p.dec, unita: p.unita, indice:false, p:p, fissoUnit:fissoUnit
+  };
+}
 
 /* Le fonti del gas hanno qualità diversa e vanno tenute separate:
      ttf       stima, quotazione olandese grezza
@@ -924,19 +1025,41 @@ function propaga(serie, daIso, aIso){
 /* ============ calcolo ============ */
 
 function medieMensili(serie, quanti){
-  var acc = {}, oggi = isoOggi();
+  var acc = {}, oggiGiorno = isoOggi(), oggiMese = meseDi(oggiGiorno);
   Object.keys(serie).forEach(function(g){
-    if (g > oggi) return;
+    if (g > oggiGiorno) return;
     var ym = meseDi(g);
     var a = acc[ym] || (acc[ym] = {tot:0, n:0});
     a.tot += serie[g]; a.n++;
   });
-  var oggi = meseDi(isoOggi()), out = [];
+  var out = [];
   for (var k = quanti; k >= 0; k--){
-    var ym = meseIndietro(oggi, k);
+    var ym = meseIndietro(oggiMese, k);
     out.push({ ym:ym, val: acc[ym] ? acc[ym].tot/acc[ym].n : null, gg: acc[ym] ? acc[ym].n : 0 });
   }
   return out;
+}
+
+/* Quanti mesi separano il dato piu' vecchio dal mese in corso. */
+function mesiDisponibili(){
+  var piuVecchio = null;
+  function considera(ym){ if (ym && (piuVecchio === null || ym < piuVecchio)) piuVecchio = ym; }
+  Object.keys(dati.punMens).forEach(considera);
+  Object.keys(dati.psvMens).forEach(considera);
+  Object.keys(dati.pun).forEach(function(g){ considera(meseDi(g)); });
+  Object.keys(dati.psv).forEach(function(g){ considera(meseDi(g)); });
+  if (!piuVecchio) return 12;
+  var oggi = meseDi(isoOggi());
+  var n = (+oggi.slice(0,4) - +piuVecchio.slice(0,4)) * 12 +
+          (+oggi.slice(5,7) - +piuVecchio.slice(5,7));
+  return Math.max(1, Math.min(n, 600));
+}
+
+/* 0 nelle impostazioni significa "tutto quello che c'e'". */
+function finestraMesi(){
+  var scelto = parseInt(cfg.mesiStorico, 10);
+  if (isNaN(scelto)) scelto = 0;
+  return scelto > 0 ? scelto : mesiDisponibili();
 }
 
 /* I prezzi day-ahead di domani escono nel pomeriggio: restano nella serie,
@@ -1008,7 +1131,7 @@ function graficoLinea(opt){
 
   var punti = opt.chiavi.map(function(k){
     var v = opt.serie[k];
-    return { k:k, v:(typeof v === "number" && !isNaN(v)) ? v * opt.conv : null };
+    return { k:k, v:(typeof v === "number" && !isNaN(v)) ? opt.f(v) : null };
   });
   var validi = punti.filter(function(p){ return p.v !== null; });
   if (validi.length < 2){
@@ -1155,7 +1278,8 @@ function graficoBarre(opt){
   cont.textContent = "";
 
   var righe = opt.righe.map(function(r){
-    return { ym:r.ym, v:(typeof r.val === "number" && !isNaN(r.val)) ? r.val * opt.conv : null,
+    return { ym:r.ym, grezzo:r.val,
+             v:(typeof r.val === "number" && !isNaN(r.val)) ? opt.f(r.val) : null,
              gg:r.gg, fisso:r.fisso, parziale:r.parziale };
   });
   var validi = righe.filter(function(r){ return r.v !== null; });
@@ -1179,7 +1303,8 @@ function graficoBarre(opt){
                           role:"img", "aria-label":opt.nome + ", medie mensili" });
 
   var banda = w / righe.length;
-  var larg = Math.min(24, Math.max(6, banda - 4));   // 2px di aria per lato
+  /* 2px di aria fra una barra e l'altra; su finestre lunghe la barra si assottiglia */
+  var larg = Math.min(24, Math.max(1.5, banda - 2));
   var Y = function(v){ return T + h * (1 - (v - ax.lo) / (ax.hi - ax.lo)); };
   var base = Y(ax.lo);
 
@@ -1208,10 +1333,21 @@ function graficoBarre(opt){
     barre.push({ nodo:b, riga:r, cx:cx });
   });
 
+  /* Con molti mesi i nomi si accavallano: oltre i due anni si etichettano
+     i gennaio, cosi' l'asse si legge per anni invece che per mesi. */
+  var perAnni = righe.length > 26;
+  var passoEt = Math.max(1, Math.ceil(righe.length / 7));
+  var ultimaX = -999;
   righe.forEach(function(r, i){
-    if (i % 3 !== 0 && i !== righe.length - 1) return;
-    svg.appendChild(nodo("text", { x:L + banda*i + banda/2, y:H-9, "text-anchor":"middle",
-      fill:"var(--ink3)", "font-size":10 }, etMeseBreve(r.ym)));
+    var mostra = perAnni ? (r.ym.slice(5) === "01")
+                         : (i % passoEt === 0 || i === righe.length - 1);
+    if (!mostra) return;
+    var x = L + banda*i + banda/2;
+    if (x - ultimaX < 26) return;        // mai due etichette appiccicate
+    ultimaX = x;
+    svg.appendChild(nodo("text", { x:x, y:H-9, "text-anchor":"middle",
+      fill:"var(--ink3)", "font-size":10 },
+      perAnni ? r.ym.slice(0,4) : etMeseBreve(r.ym)));
   });
 
   function mostra(r){
@@ -1220,7 +1356,7 @@ function graficoBarre(opt){
     var b = document.createElement("b");
     b.textContent = n2(r.v, opt.dec) + " " + opt.unita;
     lettura.appendChild(b);
-    var coda = "  (" + n2(r.v / opt.conv, 2) + " €/MWh";
+    var coda = "  (" + n2(r.grezzo, 2) + " €/MWh";
     if (r.parziale) coda += ", mese in corso";
     if (r.fisso) coda += ", valore fissato";
     lettura.appendChild(document.createTextNode(coda + ")"));
@@ -1278,12 +1414,12 @@ function graficoBarre(opt){
 
 /* ============ sparkline dei riquadri ============ */
 
-function sparkline(idCont, chiavi, serie, conv, colore){
+function sparkline(idCont, chiavi, serie, vis, colore){
   var cont = document.getElementById(idCont);
   cont.textContent = "";
   var v = chiavi.map(function(k){
     var x = serie[k];
-    return (typeof x === "number" && !isNaN(x)) ? x * conv : null;
+    return (typeof x === "number" && !isNaN(x)) ? vis.f(x) : null;
   });
   var ok = v.filter(function(x){ return x !== null; });
   if (ok.length < 2) return;
@@ -1309,7 +1445,8 @@ function sparkline(idCont, chiavi, serie, conv, colore){
 
 /* ============ riquadri di testa ============ */
 
-function tile(ids, serie, conv, dec, unita){
+function tile(ids, serie, vis){
+  var dec = vis.dec, unita = vis.unita;
   var gg = ultimiGiorni(serie, 2);
   var ult = gg.length ? serie[gg[gg.length-1]] : null;
   var pre = gg.length > 1 ? serie[gg[0]] : null;
@@ -1318,7 +1455,7 @@ function tile(ids, serie, conv, dec, unita){
   v.textContent = "";
   if (ult === null){ v.appendChild(document.createTextNode("–")); }
   else {
-    v.appendChild(document.createTextNode(n2(ult * conv, dec)));
+    v.appendChild(document.createTextNode(n2(vis.f(ult), dec)));
     var s = document.createElement("small"); s.textContent = unita;
     v.appendChild(s);
   }
@@ -1327,7 +1464,11 @@ function tile(ids, serie, conv, dec, unita){
 
   var d = document.getElementById(ids.delta);
   if (ult === null || pre === null || !pre){ d.textContent = ""; d.className = "d num"; return; }
-  var pc = (ult - pre) / Math.abs(pre) * 100;
+  /* la variazione è quella del valore mostrato: in bolletta le quote fisse
+     e le componenti smorzano lo scatto dell'indice */
+  var a = vis.f(ult), b = vis.f(pre);
+  if (!b){ d.textContent = ""; d.className = "d num"; return; }
+  var pc = (a - b) / Math.abs(b) * 100;
   d.textContent = (pc >= 0 ? "▲ +" : "▼ −") + n2(Math.abs(pc), 1) + "% vs ieri";
   d.className = "d num " + (pc >= 0 ? "su" : "giu");
 }
@@ -1336,20 +1477,20 @@ function tile(ids, serie, conv, dec, unita){
 
 function disegna(){
   var man = parseManuali(cfg.manuali);
-  var cPun = convPun(), cPsv = convPsv();
+  var vPun = vista("pun"), vPsv = vista("psv");
   var g30 = finestraGiorni(30);
   var oggiYm = meseDi(isoOggi());
 
-  tile({v:"punVal", data:"punData", alt:"punAlt", delta:"punDelta"}, dati.pun, cPun, 5, "€/kWh");
-  tile({v:"psvVal", data:"psvData", alt:"psvAlt", delta:"psvDelta"}, dati.psv, cPsv, 4, "€/mc");
-  sparkline("punSpark", g30, dati.pun, cPun, "var(--ee)");
-  sparkline("psvSpark", g30, dati.psv, cPsv, "var(--gas)");
+  tile({v:"punVal", data:"punData", alt:"punAlt", delta:"punDelta"}, dati.pun, vPun);
+  tile({v:"psvVal", data:"psvData", alt:"psvAlt", delta:"psvDelta"}, dati.psv, vPsv);
+  sparkline("punSpark", g30, dati.pun, vPun, "var(--ee)");
+  sparkline("psvSpark", g30, dati.psv, vPsv, "var(--gas)");
 
   /* --- 30 giorni --- */
   graficoLinea({ idGrafico:"gPunG", idLettura:"letturaPunG", idSintesi:"sintPunG",
-    nome:"PUN", chiavi:g30, serie:dati.pun, conv:cPun, dec:5, unita:"€/kWh", colore:"var(--ee)" });
+    nome:"PUN", chiavi:g30, serie:dati.pun, f:vPun.f, dec:vPun.dec, unita:vPun.unita, colore:"var(--ee)" });
   graficoLinea({ idGrafico:"gPsvG", idLettura:"letturaPsvG", idSintesi:"sintPsvG",
-    nome:"PSV", chiavi:g30, serie:dati.psv, conv:cPsv, dec:4, unita:"€/mc", colore:"var(--gas)",
+    nome:"PSV", chiavi:g30, serie:dati.psv, f:vPsv.f, dec:vPsv.dec, unita:vPsv.unita, colore:"var(--gas)",
     reale:function(g){ return dati.psvReale[g] !== undefined || dati.psvMan[g] !== undefined; } });
 
   var tg = document.getElementById("tabGiorni");
@@ -1363,8 +1504,8 @@ function disegna(){
     var segno = (dati.psvReale[g] !== undefined) ? " \u25CF"
               : (dati.psvMan[g] !== undefined) ? " \u2022" : "";
     [etGiorno(g),
-     p === undefined ? "–" : n2(p * cPun, 5),
-     s === undefined ? "–" : n2(s * cPsv, 4) + segno].forEach(function(txt, i){
+     p === undefined ? "–" : n2(vPun.f(p), vPun.dec),
+     s === undefined ? "–" : n2(vPsv.f(s), vPsv.dec) + segno].forEach(function(txt, i){
       var td = document.createElement("td");
       td.textContent = txt;
       if (i) td.className = "num" + (txt === "–" ? " manca" : "");
@@ -1381,7 +1522,8 @@ function disegna(){
   }
 
   /* --- 12 mesi --- */
-  var mPun = medieMensili(dati.pun, 12), mPsv = medieMensili(dati.psv, 12);
+  var quantiMesi = finestraMesi();
+  var mPun = medieMensili(dati.pun, quantiMesi), mPsv = medieMensili(dati.psv, quantiMesi);
   /* ordine di precedenza: valore scritto a mano, poi PSV pubblicato, poi media stimata */
   var righe = mPun.map(function(r, i){
     var o = man[r.ym] || {};
@@ -1401,10 +1543,10 @@ function disegna(){
   });
 
   graficoBarre({ idGrafico:"gPunM", idLettura:"letturaPunM", idSintesi:"sintPunM",
-    nome:"PUN", conv:cPun, dec:5, unita:"€/kWh", colore:"var(--ee)",
+    nome:"PUN", f:vPun.f, dec:vPun.dec, unita:vPun.unita, colore:"var(--ee)",
     righe: righe.map(function(r){ return {ym:r.ym, val:r.pun, gg:r.gg, fisso:r.fisso, parziale:r.parziale}; }) });
   graficoBarre({ idGrafico:"gPsvM", idLettura:"letturaPsvM", idSintesi:"sintPsvM",
-    nome:"PSV", conv:cPsv, dec:4, unita:"€/mc", colore:"var(--gas)",
+    nome:"PSV", f:vPsv.f, dec:vPsv.dec, unita:vPsv.unita, colore:"var(--gas)",
     righe: righe.map(function(r){ return {ym:r.ym, val:r.psv, gg:r.gg, fisso:r.fisso, parziale:r.parziale}; }) });
 
   var tm = document.getElementById("tabMesi");
@@ -1415,10 +1557,10 @@ function disegna(){
     var td1 = document.createElement("td");
     td1.textContent = etMese(r.ym) + (r.fisso ? " \u2022" : r.reale ? " \u25CF" : "");
     tr.appendChild(td1);
-    [[r.pun, cPun, 5], [r.psv, cPsv, 4]].forEach(function(c){
+    [[r.pun, vPun], [r.psv, vPsv]].forEach(function(c){
       var td = document.createElement("td");
       td.className = "num" + (c[0] === null || c[0] === undefined ? " manca" : "");
-      td.textContent = (c[0] === null || c[0] === undefined) ? "–" : n2(c[0] * c[1], c[2]);
+      td.textContent = (c[0] === null || c[0] === undefined) ? "–" : n2(c[1].f(c[0]), c[1].dec);
       tr.appendChild(td);
     });
     var td4 = document.createElement("td");
@@ -1541,14 +1683,18 @@ function caricaCampi(){
   document.getElementById("manuali").value = cfg.manuali;
   document.getElementById("spreadAuto").checked = cfg.spreadAuto !== false;
   document.getElementById("punAuto").checked = cfg.punAuto !== false;
+  segnaPeriodo();
+  costruisciProfili();
+  segnaModo();
 }
 
 document.getElementById("btnSalva").addEventListener("click", function(){
   var zonaPre = cfg.zona, spreadPre = +cfg.spread;
   cfg.zona = document.getElementById("zona").value;
   cfg.spread = parseFloat(document.getElementById("spread").value) || 0;
-  cfg.coef = parseFloat(document.getElementById("coef").value) || 0.0105833;
+  cfg.coef = parseFloat(document.getElementById("coef").value) || 0.0106912;
   cfg.manuali = document.getElementById("manuali").value;
+  cfg.prof = raccogliProfili();
   scrivi(CFG_KEY, cfg);
   if (cfg.zona !== zonaPre){ dati.pun = {}; dati.punZona = {}; dati.zona = null; }
   if (cfg.spread !== spreadPre){ dati.psv = {}; }
@@ -1560,6 +1706,7 @@ document.getElementById("btnSalva").addEventListener("click", function(){
   if (!isNaN(manu) && manu > 0) dati.psvMan[isoOggi()] = manu;
   ricostruisciPsv();
   scrivi(CACHE_KEY, dati);
+  segnaModo();
   disegna();
   aggiorna();
 });
@@ -1573,6 +1720,142 @@ document.getElementById("btnReset").addEventListener("click", function(){
 });
 
 document.getElementById("btnAgg").addEventListener("click", function(){ aggiorna(); });
+
+/* ---- selettore Indice / Azienda / Casa ---- */
+
+function segnaModo(){
+  var m = cfg.modo || "indice";
+  var bb = document.getElementById("modi").querySelectorAll("button");
+  for (var i = 0; i < bb.length; i++)
+    bb[i].setAttribute("aria-pressed", bb[i].dataset.modo === m ? "true" : "false");
+
+  var vP = vista("pun"), vS = vista("psv");
+  var un = document.querySelectorAll("[data-un]");
+  for (var j = 0; j < un.length; j++)
+    un[j].textContent = un[j].dataset.un === "pun" ? vP.unita : vS.unita;
+  var th = document.querySelectorAll("[data-th]");
+  for (var k = 0; k < th.length; k++)
+    th[k].textContent = (th[k].dataset.th === "pun" ? "PUN " + vP.unita : "PSV " + vS.unita);
+
+  var nota = document.getElementById("notaModo");
+  if (m === "indice"){
+    nota.textContent = "Indice di borsa, al netto di spread, componenti e imposte.";
+  } else {
+    var etichetta = PROFILI_BASE[m].etichetta.toLowerCase();
+    nota.textContent = "Prezzo finito stimato per l'utenza " + etichetta +
+      ". Le quote fisse sono ripartite sul consumo mensile di riferimento (" +
+      n2(vP.p.consumo, 0) + " kWh, " + n2(vS.p.consumo, 0) + " mc): cambiandolo cambia il prezzo unitario.";
+  }
+}
+
+document.getElementById("modi").addEventListener("click", function(ev){
+  var b = ev.target.closest ? ev.target.closest("button") : null;
+  if (!b || !b.dataset.modo) return;
+  cfg.modo = b.dataset.modo;
+  scrivi(CFG_KEY, cfg);
+  segnaModo();
+  disegna();
+});
+
+/* ---- pannello di modifica dei profili ---- */
+
+var CAMPI_PROF = [
+  ["conv",       "Conversione €/MWh → unità",     "Gas: PCS del contatore diviso 3,6 (0,0110647 vale 39,833 MJ/mc). Elettrico: 0,001."],
+  ["profilo",    "Fattore di profilo",            "Pesatura oraria o giornaliera dei consumi. 1 = indice semplice."],
+  ["spread",     "Spread",                        "€ per unità, come da contratto."],
+  ["perdite",    "Perdite di rete",               "In frazione: 0,038 vale 3,8%."],
+  ["sconto",     "Sconto",                        "In frazione: 0,15 vale 15%."],
+  ["componenti", "Componenti variabili",          "Somma di trasporto, oneri, dispacciamento, capacità."],
+  ["accisa",     "Accise e addizionali",          "€ per unità. Dove ci sono scaglioni è una media."],
+  ["iva",        "IVA",                           "In frazione. 0 se non imponibile."],
+  ["fissoMese",  "Quota fissa",                   "€ al mese."],
+  ["fissoKw",    "Quota potenza",                 "€ per kW al mese."],
+  ["kw",         "Potenza impegnata",             "kW."],
+  ["consumo",    "Consumo mensile di riferimento","Serve solo a ripartire le quote fisse."]
+];
+
+function costruisciProfili(){
+  var cont = document.getElementById("campiProfili");
+  cont.textContent = "";
+  var titolo = document.createElement("label");
+  titolo.textContent = "Prezzo finito — coefficienti";
+  cont.appendChild(titolo);
+  var intro = document.createElement("div");
+  intro.className = "aiuto";
+  intro.style.marginBottom = "10px";
+  intro.textContent = "Ricavati dalle tue bollette. Le componenti regolate cambiano ogni trimestre: " +
+                      "aggiornale qui, senza bisogno di una nuova versione dell'app.";
+  cont.appendChild(intro);
+
+  ["azienda","casa"].forEach(function(m){
+    ["pun","psv"].forEach(function(t){
+      var d = document.createElement("details");
+      d.style.margin = "0 0 8px";
+      var sm = document.createElement("summary");
+      sm.style.fontSize = "13.5px";
+      sm.textContent = PROFILI_BASE[m].etichetta + " — " + (t === "pun" ? "elettrico" : "gas");
+      d.appendChild(sm);
+      CAMPI_PROF.forEach(function(c){
+        var wrap = document.createElement("div");
+        wrap.className = "campo";
+        wrap.style.margin = "0 0 10px";
+        var lab = document.createElement("label");
+        lab.textContent = c[1];
+        var inp = document.createElement("input");
+        inp.type = "number";
+        inp.step = "any";
+        inp.value = profiloCampo(m, t, c[0]);
+        inp.dataset.modo = m; inp.dataset.tipo = t; inp.dataset.campo = c[0];
+        inp.className = "campoProf";
+        var aiu = document.createElement("div");
+        aiu.className = "aiuto";
+        aiu.textContent = c[2];
+        wrap.appendChild(lab); wrap.appendChild(inp); wrap.appendChild(aiu);
+        d.appendChild(wrap);
+      });
+      cont.appendChild(d);
+    });
+  });
+}
+
+function profiloCampo(m, t, k){
+  var sovr = (cfg.prof && cfg.prof[m] && cfg.prof[m][t]) || {};
+  var v = sovr[k];
+  return (v !== undefined && v !== null && v !== "" && !isNaN(+v)) ? +v : PROFILI_BASE[m][t][k];
+}
+
+function raccogliProfili(){
+  var out = {};
+  var inp = document.querySelectorAll(".campoProf");
+  for (var i = 0; i < inp.length; i++){
+    var e = inp[i], v = parseFloat(String(e.value).replace(",", "."));
+    if (isNaN(v)) continue;
+    var m = e.dataset.modo, t = e.dataset.tipo, k = e.dataset.campo;
+    /* solo gli scostamenti: così i valori di base aggiornati in una versione
+       futura dell'app arrivano comunque, tranne dove li hai cambiati tu */
+    if (Math.abs(v - PROFILI_BASE[m][t][k]) < 1e-12) continue;
+    if (!out[m]) out[m] = {};
+    if (!out[m][t]) out[m][t] = {};
+    out[m][t][k] = v;
+  }
+  return out;
+}
+
+function segnaPeriodo(){
+  var scelto = String(parseInt(cfg.mesiStorico, 10) || 0);
+  var bottoni = document.getElementById("periodi").querySelectorAll("button");
+  for (var i = 0; i < bottoni.length; i++)
+    bottoni[i].setAttribute("aria-pressed", bottoni[i].dataset.mesi === scelto ? "true" : "false");
+}
+
+document.getElementById("periodi").addEventListener("click", function(ev){
+  var b = ev.target.closest ? ev.target.closest("button") : null;
+  if (!b || !b.dataset.mesi) return;
+  cfg.mesiStorico = parseInt(b.dataset.mesi, 10) || 0;
+  scrivi(CFG_KEY, cfg);
+  segnaPeriodo();
+  disegna();
+});
 
 document.getElementById("btnCsv").addEventListener("click", function(){
   var unici = {};
